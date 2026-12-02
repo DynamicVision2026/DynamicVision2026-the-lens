@@ -138,7 +138,7 @@ export const copy: Widen<typeof ja.copy> = {
 
   footer: {
     brand: "卡點地圖 ― Nazehori數學",
-    brandUrl: "https://lens.domo-ai.com",
+    brandUrl: "https://lens.beyondculture.ai",
     company: "營運：Beyond Culture 獨歩文化株式会社",
     contactLabel: "聯絡我們",
     contact: "{CONTACT_EMAIL}",

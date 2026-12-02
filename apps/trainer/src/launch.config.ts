@@ -1,13 +1,13 @@
 // Launch settings (WO-009, WO-024), filled in by the founder. Nothing else in the app holds these values.
 export const LAUNCH = {
-  siteUrl: 'https://lens.domo-ai.com', // WO-024: 視点レンズ's own Cloud Run service (free check at /check, X referrals at /check?s=x)
+  siteUrl: 'https://lens.beyondculture.ai', // WO-024: 視点レンズ's own Cloud Run service (free check at /check, X referrals at /check?s=x)
   shopDomain: 'soul-id-2.myshopify.com', // Shopify store (customer signup form posts here)
   tokushohoUrl: 'https://soul-id-2.myshopify.com/policies/legal-notice', // 特定商取引法 page on the store
-  supportEmail: 'info@domo-ai.com', // お問い合わせ (footer, wrong access link)
+  supportEmail: 'info@beyondculture.ai', // お問い合わせ (footer, wrong access link)
   companyUrl: 'https://beyondculture.ai', // 運営会社
-  coverUrl: 'https://domo-ai.com', // the cover page with both products (footer 「domo-ai.com トップへ」)
+  coverUrl: 'https://beyondculture.ai', // the cover page with both products (footer 「beyondculture.ai トップへ」)
   cfAnalyticsToken: '', // Cloudflare Web Analytics; empty = no script
-  ga4Id: 'G-R0EDK9VT6C', // WO-025: 視点レンズ's own GA4 property (account 視点レンズ, stream lens.domo-ai.com); '' = off
+  ga4Id: 'G-R0EDK9VT6C', // WO-025: 視点レンズ's own GA4 property (account 視点レンズ, stream lens.beyondculture.ai); '' = off
   lessonsPublic: false, // WO-024: kept for the free /check only; lessons open per Pass (access links) or with ?preview=1
   /**
    * WO-024: each Pass's Shopify product and its access key. The order email links to

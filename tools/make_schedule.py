@@ -94,7 +94,7 @@ ol, ul {{ margin: 0; padding-left: 1.2em; }} li {{ margin: 0 0 3px; }}
 <li>はかっているのは「どの道具を使うか決めるまでの時間」です。点数や合否を予測するものではありません。</li>
 <li>記録はお使いの端末の中だけに保存されます。</li></ul></div>
 </div>
-<div class="note">視点レンズ（The Lens）／ Beyond Culture 獨歩文化株式会社　·　domo-ai.com　·　このスケジュールは目安です。学校や塾の予定に合わせて調整してください。</div>
+<div class="note">視点レンズ（The Lens）／ Beyond Culture 獨歩文化株式会社　·　lens.beyondculture.ai　·　このスケジュールは目安です。学校や塾の予定に合わせて調整してください。</div>
 </div></body></html>"""
 out = ROOT / "docs/parent/4-week-schedule.html"
 out.write_text(html, encoding="utf-8")

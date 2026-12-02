@@ -185,7 +185,7 @@ export const lp: Widen<typeof ja.lp> = {
     privacy: "隱私權政策",
     terms: "使用條款",
     family: "Nazehori數學",
-    familyUrl: "https://domo-ai.com",
+    familyUrl: "https://beyondculture.ai",
     copyright: "© 2026 Beyond Culture 獨歩文化株式会社",
   },
 };

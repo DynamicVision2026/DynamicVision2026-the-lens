@@ -1,5 +1,5 @@
 /**
- * Landing page copy (tsumazuki.domo-ai.com). Formal Japanese (です・ます), prices tax-included (総額表示),
+ * Landing page copy (tsumazuki.beyondculture.ai). Formal Japanese (です・ます), prices tax-included (総額表示),
  * no promise of better scores (景品表示法): the product helps decide what to review.
  */
 
@@ -7,9 +7,9 @@
 export const LEGAL_URL = "https://soul-id-2.myshopify.com/policies/legal-notice";
 /** The product's address on the store (handle つまずきマップ-年間プラン-1年間, percent-encoded). */
 export const BUY_URL = "https://soul-id-2.myshopify.com/products/%E3%81%A4%E3%81%BE%E3%81%9A%E3%81%8D%E3%83%9E%E3%83%83%E3%83%97-%E5%B9%B4%E9%96%93%E3%83%97%E3%83%A9%E3%83%B3-1%E5%B9%B4%E9%96%93";
-export const SITE_URL = "https://tsumazuki.domo-ai.com";
+export const SITE_URL = "https://tsumazuki.beyondculture.ai";
 /** 視点レンズ: the three courses (each includes a year of つまずきマップ). */
-export const LENS_COURSES_URL = "https://lens.domo-ai.com/#courses";
+export const LENS_COURSES_URL = "https://lens.beyondculture.ai/#courses";
 
 export const lp = {
   meta: {
@@ -195,7 +195,7 @@ export const lp = {
     privacy: "プライバシーポリシー",
     terms: "利用規約",
     family: "ナゼホリ数学",
-    familyUrl: "https://domo-ai.com",
+    familyUrl: "https://beyondculture.ai",
     copyright: "© 2026 Beyond Culture 獨歩文化株式会社",
   },
 } as const;

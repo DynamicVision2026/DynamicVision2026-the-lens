@@ -31,7 +31,7 @@ export const LANDING = {
     title: 'つまずきマップ 年間プラン1年分（¥5,800相当）',
     body: '宿題・ドリル・返ってきたテストを撮るだけ。AIが問題ごとに単元を見分けて○✕を記録し、毎日の解き直しとテスト前の復習リストをつくります。視点レンズで「見方」を練習し、つまずきマップで「どこでつまずいたか」を残す。2つで、ふだんの勉強とテスト前がつながります。',
     cta: 'つまずきマップを見る',
-    url: 'https://tsumazuki.domo-ai.com/?src=lens',
+    url: 'https://tsumazuki.beyondculture.ai/?src=lens',
   },
   books: {
     title: '紙の問題集も、Amazonで。',
@@ -105,7 +105,7 @@ export const LANDING = {
   ] as const,
   operator: '運営：Beyond Culture 獨歩文化株式会社',
   voice: '音声 VOICEVOX:春日部つむぎ',
-  top: 'domo-ai.com トップへ',
+  top: 'beyondculture.ai トップへ',
 } as const;
 
 /** WO-024 /open: the access link's answer when the key doesn't match. */

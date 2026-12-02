@@ -98,7 +98,7 @@ describe('landing page (WO-024, approved Lens.dc.html artboard)', () => {
       expect(k, line).toBeGreaterThan(at);
       at = k;
     }
-    for (const line of [...LANDING.trialSteps.flat(), ...LANDING.lessonSteps.flat(), LANDING.lessonNote, LANDING.parentsBody, LANDING.parentsNote, ...LANDING.safetyLines, LANDING.accessLine, LANDING.accessHelp('info@domo-ai.com'), ...LANDING.faqs.flat(), LANDING.voice])
+    for (const line of [...LANDING.trialSteps.flat(), ...LANDING.lessonSteps.flat(), LANDING.lessonNote, LANDING.parentsBody, LANDING.parentsNote, ...LANDING.safetyLines, LANDING.accessLine, LANDING.accessHelp('info@beyondculture.ai'), ...LANDING.faqs.flat(), LANDING.voice])
       expect(text, line).toContain(line);
     expect(html).toContain(`<mark>${LANDING.h1[1]}</mark>`);
     for (const id of ['courses', 'trial', 'access', 'faq']) expect(html).toContain(`id="${id}"`);
@@ -157,13 +157,13 @@ describe('landing page (WO-024, approved Lens.dc.html artboard)', () => {
     for (const banned of ['準備中', '先行登録', '先行予約', 'waitlist', '/go/preorder']) expect(html, banned).not.toContain(banned);
   });
 
-  it('links the footer: 特商法, contact, company, privacy, the domo-ai.com cover page', () => {
+  it('links the footer: 特商法, contact, company, privacy, the beyondculture.ai cover page', () => {
     expect(html).toContain(`href="${LAUNCH.tokushohoUrl}"`);
-    expect(html).toContain('href="mailto:info@domo-ai.com"');
+    expect(html).toContain('href="mailto:info@beyondculture.ai"');
     expect(html).toContain('href="https://beyondculture.ai"');
-    expect(html).toContain('href="https://domo-ai.com"');
+    expect(html).toContain('href="https://beyondculture.ai"');
     expect(text).toContain('VOICEVOX:春日部つむぎ');
-    expect(LAUNCH.siteUrl).toBe('https://lens.domo-ai.com');
+    expect(LAUNCH.siteUrl).toBe('https://lens.beyondculture.ai');
   });
 
   it('renders the privacy note', () => {

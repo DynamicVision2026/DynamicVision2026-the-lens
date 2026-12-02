@@ -27,7 +27,7 @@ export const LANDING: Widen<typeof ja.LANDING> = {
     title: '卡點地圖 年度方案1年（價值¥5,800）',
     body: '作業、練習卷、改好發回的考卷，拍下來就好。AI 會逐題判斷所屬單元並記錄對錯，製作每天的錯題重做清單和考前複習清單。用視角透鏡練習「怎麼看題」，用卡點地圖記下「在哪裡卡住」。兩者搭配，讓平常的學習和考前準備串連起來。',
     cta: '了解卡點地圖',
-    url: 'https://tsumazuki.domo-ai.com/?src=lens',
+    url: 'https://tsumazuki.beyondculture.ai/?src=lens',
   },
   books: {
     title: '紙本練習本，Amazon 也買得到。',
@@ -98,7 +98,7 @@ export const LANDING: Widen<typeof ja.LANDING> = {
   ],
   operator: '營運：Beyond Culture 獨歩文化株式会社',
   voice: '語音 VOICEVOX:春日部つむぎ',
-  top: '回到 domo-ai.com 首頁',
+  top: '回到 beyondculture.ai 首頁',
 };
 
 export const OPEN: Widen<typeof ja.OPEN> = {
