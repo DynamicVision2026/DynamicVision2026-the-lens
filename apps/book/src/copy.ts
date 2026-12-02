@@ -57,7 +57,7 @@ export function circled(n: number): string {
 }
 
 /** The site address printed on the back cover (WO-021 §3). */
-export const SITE_URL = 'https://lens.domo-ai.com/';
+export const SITE_URL = 'https://lens.beyondculture.ai/';
 /** The back-cover QR target: the site, tagged as a book visit (WO-027; remembered as src=book on any page). */
 export const BACK_QR_URL = `${SITE_URL}?src=book`;
 

@@ -34,7 +34,7 @@ describe("the signed link in the store's order email", () => {
   it("the snippet only shows for the pass / course SKUs and carries the key and the link", () => {
     const s = orderEmailSnippet("abc123");
     expect(s).toContain("hmac_sha256: 'abc123'");
-    expect(s).toContain("https://tsumazuki.domo-ai.com/app/claim?o={{ order_number }}&s={{ tz_sig }}");
+    expect(s).toContain("https://tsumazuki.beyondculture.ai/app/claim?o={{ order_number }}&s={{ tz_sig }}");
     expect(s).toContain("line.sku == 'LENS-SNAP-1Y'");
     for (const sku of ["LENS-DJ-12M", "LENS-KJ-12M", "LENS-CJ-12M"]) expect(s).toContain(`line.sku == '${sku}'`);
     expect(s).not.toContain("LENS-COURSE");

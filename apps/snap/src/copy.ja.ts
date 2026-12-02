@@ -164,7 +164,7 @@ export const copy = {
 
   footer: {
     brand: "つまずきマップ ― ナゼホリ数学",
-    brandUrl: "https://lens.domo-ai.com",
+    brandUrl: "https://lens.beyondculture.ai",
     company: "運営：Beyond Culture 獨歩文化株式会社",
     contactLabel: "お問い合わせ",
     contact: "{CONTACT_EMAIL}",

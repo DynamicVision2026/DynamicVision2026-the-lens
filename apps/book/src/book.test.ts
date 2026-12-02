@@ -195,9 +195,9 @@ describe('paperback books', () => {
   });
 
   it('back cover: the QR is tagged as a book visit, the printed address stays clean', () => {
-    expect(BACK_QR_URL).toBe('https://lens.domo-ai.com/?src=book');
+    expect(BACK_QR_URL).toBe('https://lens.beyondculture.ai/?src=book');
     const { html } = renderCover(bundle, planBook(bundle, 'koukou_juken'), kdp);
-    expect(html).toContain('<span class="url">https://lens.domo-ai.com/</span>');
-    expect(html).not.toContain('>https://lens.domo-ai.com/?src=book<');
+    expect(html).toContain('<span class="url">https://lens.beyondculture.ai/</span>');
+    expect(html).not.toContain('>https://lens.beyondculture.ai/?src=book<');
   });
 });

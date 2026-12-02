@@ -157,7 +157,7 @@ export const copy: Widen<typeof ja.copy> = {
 
   footer: {
     brand: "Stumble Map ― Nazehori Math",
-    brandUrl: "https://lens.domo-ai.com",
+    brandUrl: "https://lens.beyondculture.ai",
     company: "Operated by Beyond Culture 獨歩文化株式会社",
     contactLabel: "Contact",
     contact: "{CONTACT_EMAIL}",

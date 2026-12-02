@@ -1,4 +1,4 @@
-# Deploy 視点レンズ to Cloud Run (lens.domo-ai.com)
+# Deploy 視点レンズ to Cloud Run (lens.beyondculture.ai)
 
 WO-024. 視点レンズ is a static site: the `Dockerfile` at the repo root builds the card bundle and the
 trainer, then serves `apps/trainer/dist` with nginx on `$PORT` (Cloud Run sets 8080). There is no
@@ -6,7 +6,7 @@ server code, no database and no login. Access links (`/open?p=<pass>&k=<key>`) u
 browser only.
 
 **Isolation.** Run every command below in the **視点レンズ GCP project only**. This service shares
-nothing with any other product except the domain name `domo-ai.com`. Never reuse or touch another
+nothing with any other product except the domain name `beyondculture.ai`. Never reuse or touch another
 project's services, database, login or settings.
 
 ## 0. Once: choose the project
@@ -37,42 +37,42 @@ Cloud Build builds the `Dockerfile`, then Cloud Run serves it. The command print
 - `/check` starts the free 3-minute check;
 - a deep link such as `/lesson/koukou_juken/area` loads (it shows the course page until the Pass is unlocked).
 
-## 2. Once: map lens.domo-ai.com
+## 2. Once: map lens.beyondculture.ai
 
-Cloud Run's domain mapping needs `domo-ai.com` to be verified for your Google account
+Cloud Run's domain mapping needs `beyondculture.ai` to be verified for your Google account
 (<https://search.google.com/search-console>, add the domain and follow its TXT-record steps).
 
 ```sh
 gcloud beta run domain-mappings create \
   --service lens-web \
-  --domain lens.domo-ai.com \
+  --domain lens.beyondculture.ai \
   --region asia-northeast1 \
   --project "$LENS_PROJECT"
 
 # Shows the DNS record to add, and the certificate status.
 gcloud beta run domain-mappings describe \
-  --domain lens.domo-ai.com \
+  --domain lens.beyondculture.ai \
   --region asia-northeast1 \
   --project "$LENS_PROJECT"
 ```
 
 ## 3. Once: the DNS record
 
-At the DNS provider for `domo-ai.com`, add **one** record for the subdomain only:
+At the DNS provider for `beyondculture.ai`, add **one** record for the subdomain only:
 
 | type | name | value | TTL |
 |---|---|---|---|
 | CNAME | `lens` | `ghs.googlehosted.com.` | 3600 |
 
-Use the value `describe` prints if it differs. Do not change any other record of `domo-ai.com`: the
+Use the value `describe` prints if it differs. Do not change any other record of `beyondculture.ai`: the
 cover page and every other subdomain stay as they are. The managed certificate is issued once the
 record resolves (usually 15–60 minutes); `describe` shows `CertificateProvisioned: True` when done.
 
 ## 4. Check the live site
 
 ```sh
-curl -sI https://lens.domo-ai.com/ | head -1                                  # HTTP/2 200
-curl -s https://lens.domo-ai.com/lesson/koukou_juken/area | grep -c '<div id="root">'   # 1 (SPA fallback)
+curl -sI https://lens.beyondculture.ai/ | head -1                                  # HTTP/2 200
+curl -s https://lens.beyondculture.ai/lesson/koukou_juken/area | grep -c '<div id="root">'   # 1 (SPA fallback)
 ```
 
 Then open each order email's 「コースをひらく」 link once: it must open that course, and only that one.

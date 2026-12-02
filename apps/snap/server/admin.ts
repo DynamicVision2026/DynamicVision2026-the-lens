@@ -408,7 +408,7 @@ async function trialUsers(store: Store, freeTrial: number, onPass: Set<string>):
 const n = (c: Counts, ev: StatEvent) => c[ev] ?? 0;
 
 /** The block for Shopify's order confirmation email (Liquid): a welcome and the one-tap unlock button. */
-export function orderEmailSnippet(linkKey: string, skus: string[] = PASS_SKUS_DEFAULT.split(","), site = "https://tsumazuki.domo-ai.com"): string {
+export function orderEmailSnippet(linkKey: string, skus: string[] = PASS_SKUS_DEFAULT.split(","), site = "https://tsumazuki.beyondculture.ai"): string {
   const list = skus.map((x) => x.trim()).filter(Boolean);
   // Liquid has no "in list": one check per SKU (line.sku, and line.variant.sku on older templates)
   const cond = list.map((x) => `line.sku == '${x}' or line.variant.sku == '${x}'`).join(" or ");
@@ -615,7 +615,7 @@ ${
 <p>${esc(d.keyLabel2)}: <code id="link-key" data-testid="link-key">${esc(o.linkKey)}</code> <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('link-key').textContent).then(()=>{this.textContent='${esc(d.copied)}'})">${esc(d.copyKey)}</button></p>
 <textarea id="mail-snippet" readonly rows="10" style="width:100%;font:12px/1.5 ui-monospace,Menlo,monospace;padding:10px;border:1px solid var(--line);border-radius:10px" data-testid="mail-snippet">${esc(orderEmailSnippet(o.linkKey, o.skus))}</textarea>
 <p><button type="button" onclick="navigator.clipboard.writeText(document.getElementById('mail-snippet').value).then(()=>{this.textContent='${esc(d.copied)}'})">${esc(d.copy)}</button></p>
-<h2 id="check">${esc(d.checkTitle)}</h2><form method="get" action="/admin#check" style="display:flex;gap:8px;flex-wrap:wrap"><input name="check" value="${esc(checked ?? "")}" placeholder="https://tsumazuki.domo-ai.com/app/claim?o=…&amp;s=…" style="flex:1;min-width:260px"><button type="submit">${esc(d.checkBtn)}</button></form>
+<h2 id="check">${esc(d.checkTitle)}</h2><form method="get" action="/admin#check" style="display:flex;gap:8px;flex-wrap:wrap"><input name="check" value="${esc(checked ?? "")}" placeholder="https://tsumazuki.beyondculture.ai/app/claim?o=…&amp;s=…" style="flex:1;min-width:260px"><button type="submit">${esc(d.checkBtn)}</button></form>
 ${checked ? `<p data-testid="check-result" style="color:${checkedOrder ? "var(--ok)" : "var(--accent)"};font-weight:700">${esc(checkedOrder ? d.checkOk(checkedOrder) : d.checkBad)}</p>` : ""}`
     : ""
 }`,

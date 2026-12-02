@@ -1,7 +1,7 @@
-# Deploy つまずきマップ (lens-snap) to Cloud Run (tsumazuki.domo-ai.com)
+# Deploy つまずきマップ (lens-snap) to Cloud Run (tsumazuki.beyondculture.ai)
 
 Lens Snap runs as its own Cloud Run service, **lens-snap**, in the 視点レンズ GCP project. It shares
-nothing with lens-web (lens.domo-ai.com) except the project and the domain name.
+nothing with lens-web (lens.beyondculture.ai) except the project and the domain name.
 
 ## What the service needs
 
@@ -54,20 +54,20 @@ cd apps/snap && PORT=8096 INVITE_ONLY=1 PILOT_CODE=kumo42 MOCK_FALLBACK=zukei5 W
 python3 scripts/walkthrough.py http://localhost:8096 <sheet-photo.jpg> /tmp/walk
 ```
 
-## Domain: tsumazuki.domo-ai.com (once)
+## Domain: tsumazuki.beyondculture.ai (once)
 
 ```sh
-gcloud beta run domain-mappings create --service lens-snap --domain tsumazuki.domo-ai.com \
+gcloud beta run domain-mappings create --service lens-snap --domain tsumazuki.beyondculture.ai \
   --region asia-northeast1 --project <lens-project-id>
 ```
 
-At the DNS provider for domo-ai.com add one record: `CNAME tsumazuki → ghs.googlehosted.com.` On Cloudflare,
+At the DNS provider for beyondculture.ai add one record: `CNAME tsumazuki → ghs.googlehosted.com.` On Cloudflare,
 set it to **DNS only** (grey cloud) so Google can issue the certificate (15–60 min).
 
 ## Check
 
 ```sh
-curl -s https://tsumazuki.domo-ai.com/api/health        # {"ok":true,"reader":"claude:claude-haiku-5-5","pilotGate":true}
+curl -s https://tsumazuki.beyondculture.ai/api/health        # {"ok":true,"reader":"claude:claude-haiku-5-5","pilotGate":true}
 ```
 Open `/`, `/?h=c`, `/privacy`; sign up once with a test address; then confirm a file appeared in the
 bucket (`gcloud storage ls gs://<project>-lens-snap-waitlist/waitlist/`).

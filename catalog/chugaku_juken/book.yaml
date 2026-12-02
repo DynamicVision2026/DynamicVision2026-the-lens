@@ -17,7 +17,7 @@ book:
   price_jpy: 2580               # KDP list price incl. tax, final on Amazon (Brian, Oct 16)
   practice_variants: 1         # extra 類題 per practice card, from its validated variants
   review: {count: 16, seed: 4101}    # final chapter 「どのレンズ？」: mixed variants, pick the lens before solving
-  qr: "https://lens.domo-ai.com/lesson/{pass}/{lens}?src=book"
+  qr: "https://lens.beyondculture.ai/lesson/{pass}/{lens}?src=book"
   front_matter:
     hajimeni_ja: |-
       算数の入試問題で時間がかかるのは、計算そのものより「どう解き始めるか」で手が止まる時間です。

@@ -27,7 +27,7 @@ export const LANDING: Widen<typeof ja.LANDING> = {
     title: '卡点地图 年度会员1年（价值¥5,800）',
     body: '作业、练习题、批改后的试卷，拍下来就行。AI会逐题识别所属单元并记录对错，生成每天的错题重做清单和考前复习清单。用视角透镜练习“怎么看题”，用卡点地图记下“在哪里卡住了”。两者结合，让日常学习和考前复习连成一体。',
     cta: '了解卡点地图',
-    url: 'https://tsumazuki.domo-ai.com/?src=lens',
+    url: 'https://tsumazuki.beyondculture.ai/?src=lens',
   },
   books: {
     title: '纸质练习册，亚马逊也有售。',
@@ -98,7 +98,7 @@ export const LANDING: Widen<typeof ja.LANDING> = {
   ],
   operator: '运营：Beyond Culture 獨歩文化株式会社',
   voice: '语音 VOICEVOX:春日部つむぎ',
-  top: '返回 domo-ai.com 首页',
+  top: '返回 beyondculture.ai 首页',
 };
 
 export const OPEN: Widen<typeof ja.OPEN> = {

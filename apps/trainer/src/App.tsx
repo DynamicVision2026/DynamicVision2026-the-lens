@@ -16,7 +16,7 @@ import { usePath } from './launch/navigate';
 import { rememberShort } from './launch/tracking';
 import { Play } from './play/Play';
 
-/** Short links for end cards and bios (Oct 17): lens.domo-ai.com/x → /?src=x, so typed-in visits still count by channel. */
+/** Short links for end cards and bios (Oct 17): lens.beyondculture.ai/x → /?src=x, so typed-in visits still count by channel. */
 export const SHORT_LINKS: Record<string, string> = { '/x': 'x', '/yt': 'yt', '/ig': 'ig', '/tt': 'tiktok', '/note': 'note' };
 
 // Minimal path switch; no router library.

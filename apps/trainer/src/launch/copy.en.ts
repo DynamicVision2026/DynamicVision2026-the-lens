@@ -27,7 +27,7 @@ export const LANDING: Widen<typeof ja.LANDING> = {
     title: 'Stumble Map annual plan, 1 year (a ¥5,800 value)',
     body: 'Just take a photo of homework, drills or graded tests. AI identifies the unit (topic) of each problem, records ✓ and ✕, and builds a daily redo list and a review list for before the test. Practice "how to see" with The Lens, and keep track of "where they stumbled" with Stumble Map. Together, they connect everyday study with test preparation.',
     cta: 'See Stumble Map',
-    url: 'https://tsumazuki.domo-ai.com/?src=lens',
+    url: 'https://tsumazuki.beyondculture.ai/?src=lens',
   },
   books: {
     title: 'Printed workbooks, on Amazon too.',
@@ -98,7 +98,7 @@ export const LANDING: Widen<typeof ja.LANDING> = {
   ],
   operator: 'Operated by Beyond Culture 獨歩文化株式会社',
   voice: 'Voice: VOICEVOX:春日部つむぎ',
-  top: 'Back to domo-ai.com',
+  top: 'Back to beyondculture.ai',
 };
 
 export const OPEN: Widen<typeof ja.OPEN> = {

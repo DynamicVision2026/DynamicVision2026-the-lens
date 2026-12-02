@@ -1,4 +1,4 @@
-# WO-024: 視点レンズ as its own static site on Cloud Run (lens.domo-ai.com). No server code, no database:
+# WO-024: 視点レンズ as its own static site on Cloud Run (lens.beyondculture.ai). No server code, no database:
 # build the bundle and the trainer, then serve apps/trainer/dist with nginx on $PORT (Cloud Run: 8080).
 
 # ---- build: validate the cards into build/bundle.json, then vite build ----

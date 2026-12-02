@@ -1159,7 +1159,7 @@ html[data-layout="wide"] .report > :is(.report-back, .report-title, .report-meta
 html[data-layout="wide"] .plan-forms, html[data-layout="tablet"] .plan-forms { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
 .plan-forms { display: grid; gap: 14px; }
 
-/* ---------- landing page v2 (tsumazuki.domo-ai.com) ---------- */
+/* ---------- landing page v2 (tsumazuki.beyondculture.ai) ---------- */
 .lp { background: var(--c-bg); overflow-x: clip; }
 .lp-wrap { width: min(100%, 1160px); margin: 0 auto; padding: 0 20px; }
 .lp-narrow { width: min(100%, 820px); }
