@@ -39,6 +39,7 @@ export const COPY = {
   published: '発行日',
   firstEdition: '初版発行',
   copyright: '© Beyond Culture',
+  contact: 'お問い合わせ',
   draftDate: '（発行日未定）',
   figurePending: '図（準備中）',
   // Lever end labels and the frozen walker, as in the trainer (apps/trainer i18n balance.* / guide.freeze.stopped).
@@ -58,6 +59,8 @@ export function circled(n: number): string {
 
 /** The site address printed on the back cover (WO-021 §3). */
 export const SITE_URL = 'https://lens.beyondculture.ai/';
+/** Questions about the books and the course go to this address (printed on the back cover and in the colophon). */
+export const CONTACT_EMAIL = 'info@beyondculture.ai';
 /** The back-cover QR target: the site, tagged as a book visit (WO-027; remembered as src=book on any page). */
 export const BACK_QR_URL = `${SITE_URL}?src=book`;
 
