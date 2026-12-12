@@ -74,6 +74,11 @@ type Dict = {
   csv: string;
   excel: string;
   waitCols: [string, string, string, string, string];
+  /** Book readers (最後の15分, lens.beyondculture.ai/15). */
+  readersTitle: (n: string) => string;
+  readersNote: string;
+  readerCols: [string, string, string, string];
+  csvReaderHead: string;
   newest50: string;
   csvWaitHead: string;
   csvUserHead: string;
@@ -110,6 +115,7 @@ const T: Record<Lang, Dict> = {
       unlock_order: "年間プラン有効化（注文番号）",
       unlock_code: "年間プラン有効化（コード）",
       waitlist: "先行登録メール",
+      reader: "本の読者登録",
     },
     today: "今日",
     photosTotal: "撮影枚数（合計）",
@@ -138,6 +144,10 @@ const T: Record<Lang, Dict> = {
     csv: "CSVでダウンロード",
     excel: "（Excel対応）",
     waitCols: ["日時（日本時間）", "メール", "学年", "悩み", "流入元"],
+    readersTitle: (n) => `本の読者登録（最後の15分）（${n}件）`,
+    readersNote: "lens.beyondculture.ai/15 で、動画を見るためにメールを登録した読者です。",
+    readerCols: ["日時（日本時間）", "メール", "学年", "流入元"],
+    csvReaderHead: "日時(JST),メール,本,学年,流入元",
     newest50: "新しい50件を表示しています。すべてはCSVでご覧ください。",
     csvWaitHead: "日時(JST),メール,学年,悩み,流入元,見出し",
     csvUserHead: "ID,撮影枚数,状態,はじめて撮った日時(JST),最後に撮った日時(JST)",
@@ -177,6 +187,7 @@ const T: Record<Lang, Dict> = {
       unlock_order: "Plan unlocked (order number)",
       unlock_code: "Plan unlocked (code)",
       waitlist: "Waitlist emails",
+      reader: "Book readers",
     },
     today: "Today",
     photosTotal: "Photos (total)",
@@ -205,6 +216,10 @@ const T: Record<Lang, Dict> = {
     csv: "Download CSV",
     excel: " (opens in Excel)",
     waitCols: ["Time (JST)", "Email", "Grade", "Worry", "Source"],
+    readersTitle: (n) => `Book readers (The Last 15 Minutes) (${n})`,
+    readersNote: "Readers who left an email on lens.beyondculture.ai/15 to watch the chapter videos.",
+    readerCols: ["Time (JST)", "Email", "Grade", "Source"],
+    csvReaderHead: "Time (JST),Email,Book,Grade,Source",
     newest50: "Showing the newest 50. See the CSV for all.",
     csvWaitHead: "Time (JST),Email,Grade,Worry,Source,Headline",
     csvUserHead: "ID,Photos,Status,First photo (JST),Last photo (JST)",
@@ -244,6 +259,7 @@ const T: Record<Lang, Dict> = {
       unlock_order: "开通年度方案（订单号）",
       unlock_code: "开通年度方案（兑换码）",
       waitlist: "预约登记邮箱",
+      reader: "读者登记",
     },
     today: "今天",
     photosTotal: "照片数（合计）",
@@ -272,6 +288,10 @@ const T: Record<Lang, Dict> = {
     csv: "下载CSV",
     excel: "（可用Excel打开）",
     waitCols: ["时间（日本时间）", "邮箱", "年级", "困扰", "来源"],
+    readersTitle: (n) => `读者登记（最后15分钟）（${n}条）`,
+    readersNote: "在 lens.beyondculture.ai/15 登记邮箱以观看章节视频的读者。",
+    readerCols: ["时间（日本时间）", "邮箱", "年级", "来源"],
+    csvReaderHead: "时间(JST),邮箱,书,年级,来源",
     newest50: "显示最新的50条，全部请看CSV。",
     csvWaitHead: "时间(JST),邮箱,年级,困扰,来源,标题",
     csvUserHead: "ID,照片数,状态,首次拍照(JST),最近拍照(JST)",
@@ -297,6 +317,7 @@ const T: Record<Lang, Dict> = {
 
 interface Signup {
   email?: string;
+  book?: string;
   grade?: string;
   worry?: string;
   src?: string;
@@ -310,6 +331,8 @@ export interface AdminOptions {
   stats: Stats;
   store: Store;
   waitlist: WaitlistTarget;
+  /** Book readers' signups (/api/reader). */
+  readers?: WaitlistTarget;
   /** The free trial's size (FREE_TRIAL). */
   freeTrial?: number;
   /** Key of the signed link in the store's order confirmation email (shown inside the snippet). */
@@ -510,6 +533,16 @@ export function createAdmin(o: AdminOptions) {
     return c.body(bom(csv));
   });
 
+  admin.get("/readers.csv", async (c) => {
+    if (!authed(c)) return c.redirect("/admin");
+    const d = T[langOf(c)];
+    const rows = o.readers ? await readSignups(o.readers) : [];
+    const csv = [d.csvReaderHead, ...rows.map((r) => [jst(r.at), r.email, r.book, r.grade, r.src].map(csvCell).join(","))].join("\r\n");
+    c.header("Content-Type", "text/csv; charset=utf-8");
+    c.header("Content-Disposition", `attachment; filename="book-readers-${statDay(now())}.csv"`);
+    return c.body(bom(csv));
+  });
+
   admin.get("/users.csv", async (c) => {
     if (!authed(c)) return c.redirect("/admin");
     const d = T[langOf(c)];
@@ -536,7 +569,7 @@ export function createAdmin(o: AdminOptions) {
     const d = T[lang];
     if (!authed(c)) return c.html(loginPage(d, lang));
     const t = now();
-    const [week, month, total, passes, signups] = await Promise.all([o.stats.recent(7), o.stats.recent(30), o.stats.total(), passSummary(o.store, t), readSignups(o.waitlist)]);
+    const [week, month, total, passes, signups, readers] = await Promise.all([o.stats.recent(7), o.stats.recent(30), o.stats.total(), passSummary(o.store, t), readSignups(o.waitlist), o.readers ? readSignups(o.readers) : Promise.resolve([] as Signup[])]);
     const users = await trialUsers(o.store, freeTrial, passes.onPass);
     const paid = await paidCustomers(o.store);
     const paidRows = paid
@@ -568,6 +601,10 @@ export function createAdmin(o: AdminOptions) {
       .slice(0, 50)
       .map((r) => `<tr><td>${esc(jst(r.at))}</td><td>${esc(r.email)}</td><td>${esc(r.grade)}</td><td>${esc(r.worry)}</td><td>${esc(r.src)}</td></tr>`)
       .join("");
+    const readerRows = readers
+      .slice(0, 50)
+      .map((r) => `<tr><td>${esc(jst(r.at))}</td><td>${esc(r.email)}</td><td>${esc(r.grade)}</td><td>${esc(r.src)}</td></tr>`)
+      .join("");
     const none = (cols: number) => `<tr><td colspan="${cols}">${esc(d.none)}</td></tr>`;
     // 「リンクの確認」: is a pasted email link signed with our key? (nothing is unlocked)
     const checked = c.req.query("check")?.trim().slice(0, 500);
@@ -594,6 +631,7 @@ ${funnelRow(d.steps[2], "first_photo", "device_new")}
 ${funnelRow(d.steps[3], "trial_out", "first_photo")}
 <tr><td>${esc(d.steps[4])}</td><td>${unlocks(today)}</td><td>${unlocks(week.sum)}</td><td>${unlocks(month.sum)}</td><td>${unlocks(total)}</td><td>${pct(unlocks(total), n(total, "trial_out"))}</td></tr>
 ${funnelRow(d.ev.waitlist, "waitlist")}
+${funnelRow(d.ev.reader, "reader")}
 </tbody></table></div>
 <p class="muted">${esc(d.unlockNote)}</p>
 <h2>${esc(d.users)}</h2><p class="muted">${esc(d.usersNote)}</p>
@@ -609,6 +647,8 @@ ${users.length > 100 ? `<p class="muted">${esc(d.usersShown(100, users.length))}
 <h2>${esc(d.waitlist(num(signups.length)))}</h2><p><a href="/admin/waitlist.csv">${esc(d.csv)}</a>${esc(d.excel)}</p>
 <div class="wrap"><table class="left"><thead><tr>${d.waitCols.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${recent || none(5)}</tbody></table></div>
 <p class="muted">${esc(d.newest50)}</p>
+<h2 id="readers">${esc(d.readersTitle(num(readers.length)))}</h2><p class="muted">${esc(d.readersNote)}</p><p><a href="/admin/readers.csv">${esc(d.csv)}</a>${esc(d.excel)}</p>
+<div class="wrap" data-testid="readers"><table class="left"><thead><tr>${d.readerCols.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${readerRows || none(4)}</tbody></table></div>
 ${
   o.linkKey
     ? `<h2>${esc(d.mailTitle)}</h2><ol class="muted" style="line-height:1.8;padding-left:20px">${d.mailSteps.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>

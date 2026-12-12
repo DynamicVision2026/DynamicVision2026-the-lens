@@ -10,6 +10,7 @@ import { adminKey, createAdmin } from "./admin";
 import { createApi } from "./app";
 import { envInt } from "./limits";
 import { FileStore, PASS_SKUS_DEFAULT, Plans, shopifyLinkKey, signingKey } from "./plans";
+import { READER_ORIGINS_DEFAULT } from "./readers";
 import { Stats, isBot } from "./stats";
 
 const port = Number(process.env.PORT ?? 8080);
@@ -23,6 +24,9 @@ const pilotCode = process.env.INVITE_ONLY === "1" ? process.env.PILOT_CODE?.trim
 // Plans (free per month / 1-year pass) are files next to the waitlist (the bucket mount in production).
 const planDir = process.env.PLAN_DIR || (waitlistDir ? join(waitlistDir, "..", "plans") : "./data-private/plans");
 const store = new FileStore(planDir);
+// Book readers' signups (lens.beyondculture.ai/15): their own folder next to the waitlist.
+const readers = { dir: waitlistDir ? join(waitlistDir, "..", "readers") : undefined, path: process.env.READERS_PATH ?? "./data-private/readers.jsonl" };
+const readerOrigins = process.env.READER_ORIGINS ? [...READER_ORIGINS_DEFAULT, ...process.env.READER_ORIGINS.split(",").map((x) => x.trim()).filter(Boolean)] : undefined;
 const secret = await signingKey(planDir, process.env.SIGNING_KEY);
 const testNow = !process.env.K_SERVICE && process.env.PLANS_TEST_NOW ? () => Date.parse(process.env.PLANS_TEST_NOW as string) : undefined;
 const stats = new Stats(store, testNow);
@@ -55,12 +59,14 @@ const api = createApi({
   waitlistPath,
   waitlistDir,
   pilotCode,
+  readers,
+  readerOrigins,
   readPerIpHour: envInt(process.env.READ_PER_IP_HOUR, 20),
   readDailyCap: envInt(process.env.READ_DAILY_CAP, 3000),
 });
 app.route("/api", api);
 // The founder's dashboard (key: ADMIN_KEY, else plans/admin-key in the bucket).
-app.route("/admin", createAdmin({ key: await adminKey(planDir, process.env.ADMIN_KEY), secret, stats, store, waitlist: { dir: waitlistDir, path: waitlistPath }, freeTrial: plans.freeTrial, linkKey, skus: shopify.skus }));
+app.route("/admin", createAdmin({ key: await adminKey(planDir, process.env.ADMIN_KEY), secret, stats, store, waitlist: { dir: waitlistDir, path: waitlistPath }, readers, freeTrial: plans.freeTrial, linkKey, skus: shopify.skus }));
 // Landing page views for the dashboard (people only: crawlers and link previews skipped).
 app.use("*", async (c, next) => {
   if (c.req.method === "GET" && c.req.path === "/" && !isBot(c.req.header("user-agent"))) void stats.bump("lp_view");
