@@ -192,7 +192,7 @@ export function Last15Page({ send = sendReader }: { send?: typeof sendReader }) 
           <ol className={`l15-chapters${unlocked ? '' : ' locked'}`}>
             {LAST15.chapters.map((c, i) => {
               const id = youtubeId(c.youtube);
-              const label = `${L15.chapter(i + 1)}${c.title ? `　${c.title}` : ''}`;
+              const label = `${L15.chapter(i + 1)}${c.title ? `：${c.title}` : ''}`;
               return (
                 <li key={i} className="lp2-card" data-ready={id ? 'yes' : 'no'}>
                   <div className="head">

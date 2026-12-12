@@ -36,7 +36,7 @@ export const LAST15 = {
       subtitle: '合否を分ける最後の2つの大問を、白紙にしない48題',
       amazonUrl: '',
       price: null,
-      cover: '',
+      cover: '/books/last15-1.jpg',
     },
     {
       id: 'last15-2',
@@ -48,7 +48,21 @@ export const LAST15 = {
       cover: '',
     },
   ] as Last15Book[],
-  chapters: Array.from({ length: 12 }, () => ({ title: '', youtube: '' })) as Last15Chapter[],
+  /** Brian, Dec 12: the 12 chapters as printed in Book 1. */
+  chapters: [
+    { title: '動く点と面積の変化', youtube: '' },
+    { title: '平面図形の比と面積', youtube: '' },
+    { title: '規則性', youtube: '' },
+    { title: '整数', youtube: '' },
+    { title: '場合の数', youtube: '' },
+    { title: '新しいルール', youtube: '' },
+    { title: '速さ', youtube: '' },
+    { title: '特殊算', youtube: '' },
+    { title: '割合と比', youtube: '' },
+    { title: '立体', youtube: '' },
+    { title: '水そう', youtube: '' },
+    { title: '立体の切断と体積', youtube: '' },
+  ] as Last15Chapter[],
   /** Where the reader's email goes (the つまずきマップ server; it accepts posts from lens.beyondculture.ai only). */
   readerApi: (import.meta.env?.VITE_READER_API as string | undefined) || 'https://tsumazuki.beyondculture.ai/api/reader',
 };
