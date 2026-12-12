@@ -11,6 +11,8 @@ import { Fragment, useEffect, type CSSProperties } from 'react';
 import { LAUNCH } from '../launch.config';
 import { track } from './analytics';
 import { BookLink, bookUrl, passBook } from './BookLink';
+import { Last15Feature } from './Last15';
+import { L15 } from './last15.config';
 import { EXTERNAL, FOOTER, LANDING, PRIVACY, PROPOSED } from './copy';
 import { preorderHref } from './tracking';
 
@@ -108,6 +110,7 @@ export function Landing() {
           <span>{LANDING.logo}</span>
         </a>
         <nav className="lp2-nav">
+          <a href="#last15">{L15.nav}</a>
           <a href="#courses">{LANDING.nav.courses}</a>
           {anyBookLive() && <a href="#books">{LANDING.nav.books}</a>}
           <a href="#faq">{LANDING.nav.faq}</a>
@@ -119,6 +122,9 @@ export function Landing() {
       </header>
 
       <main>
+        {/* Dec 12 (Brian): the 最後の15分 books lead the page; their QR code lands here (Japanese copy in every language: the books are Japanese; a reader's phone may be set to English). */}
+        <Last15Feature />
+
         <section className="lp2-wrap lp2-hero">
           <p className="eyebrow">{LANDING.eyebrow}</p>
           <h1>

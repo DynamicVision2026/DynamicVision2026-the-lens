@@ -23,7 +23,9 @@ export type GaEvent =
   | { name: 'book_open'; params: { pass: string; lens: string } }
   | { name: 'book_click'; params: { pass: string } }
   | { name: 'lesson_complete'; params: { pass: string; lesson: string } }
-  | { name: 'check_complete'; params?: undefined };
+  | { name: 'check_complete'; params?: undefined }
+  | { name: 'reader_signup'; params: { book: string } }
+  | { name: 'last15_video'; params: { video: string } };
 
 /** The measurement ID in use; '' = analytics off. */
 let active = '';

@@ -15,6 +15,7 @@ export const STAT_EVENTS = [
   "unlock_order", // the annual plan unlocked by order number (each device counts)
   "unlock_code", // the annual plan unlocked by a code (course, gifts)
   "waitlist", // an email left on the landing page
+  "reader", // a book reader's email (最後の15分, from lens.beyondculture.ai/15)
 ] as const;
 export type StatEvent = (typeof STAT_EVENTS)[number];
 export type Counts = Partial<Record<StatEvent, number>>;

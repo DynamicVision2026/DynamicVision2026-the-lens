@@ -1,10 +1,12 @@
 import { Hono } from "hono";
+import { cors } from "hono/cors";
 import { toGrade } from "../src/curriculum";
 import { WaitlistSchema } from "../src/lib/waitlist";
 import type { Reader } from "../src/reader";
 import { DailyCap, type Now, RateLimiter, clientKey, safeEqual } from "./limits";
 import { type Fetch, type Plans, type ShopifyConfig, linkSignatureOk, lookupShopifyOrder } from "./plans";
 import type { StatEvent, Stats } from "./stats";
+import { READER_ORIGINS_DEFAULT, ReaderSchema } from "./readers";
 import { type WaitlistTarget, writeSignup } from "./waitlist-store";
 
 export const MAX_IMAGE_BYTES = 12 * 1024 * 1024;
@@ -33,6 +35,10 @@ export interface AppOptions {
   stats?: Stats;
   /** Key of the signed link in the store's order confirmation email (see shopifyLinkKey). */
   linkKey?: string;
+  /** Book readers' signups (/api/reader); unset = the route answers 404. */
+  readers?: WaitlistTarget;
+  /** Sites allowed to post /api/reader (default: lens.beyondculture.ai). */
+  readerOrigins?: string[];
 }
 
 /** @hono/node-server puts the Node request in c.env.incoming. */
@@ -50,6 +56,7 @@ export function createApi(opts: AppOptions) {
   const readDay = new DailyCap(opts.readDailyCap ?? 3000, now);
   const waitIp = new RateLimiter(opts.waitlistPerIpHour ?? 10, HOUR, now);
   const deviceIp = new RateLimiter(10, HOUR, now);
+  const readerIp = new RateLimiter(opts.waitlistPerIpHour ?? 10, HOUR, now);
   const claimIp = new RateLimiter(10, HOUR, now);
   const { plans } = opts;
   const target: WaitlistTarget = { dir: opts.waitlistDir || undefined, path: opts.waitlistPath };
@@ -189,6 +196,35 @@ export function createApi(opts: AppOptions) {
       return c.json({ error: "store_failed" }, 500);
     }
     count("waitlist");
+    return c.json({ ok: true });
+  });
+
+  // ---- book readers (最後の15分): an email unlocks the chapter videos on lens.beyondculture.ai/15 ----
+  const origins = opts.readerOrigins ?? READER_ORIGINS_DEFAULT;
+  api.use("/reader", cors({ origin: origins, allowMethods: ["POST"], allowHeaders: ["Content-Type"], maxAge: 86400 }));
+  api.post("/reader", async (c) => {
+    if (!opts.readers) return c.json({ error: "not_configured" }, 404);
+    const origin = c.req.header("origin");
+    if (origin && !origins.includes(origin)) return c.json({ error: "forbidden" }, 403);
+    if (!readerIp.hit(keyOf(c))) return c.json({ error: "rate_limited" }, 429);
+    let body: unknown;
+    try {
+      body = await c.req.json();
+    } catch {
+      return c.json({ error: "bad_request" }, 400);
+    }
+    const parsed = ReaderSchema.safeParse(body);
+    if (!parsed.success) {
+      const fields = [...new Set(parsed.error.issues.map((i) => String(i.path[0])))];
+      return c.json({ error: "invalid", fields }, 400);
+    }
+    try {
+      await writeSignup(parsed.data, opts.readers);
+    } catch (e) {
+      console.error("reader write failed:", (e as NodeJS.ErrnoException)?.code ?? "unknown");
+      return c.json({ error: "store_failed" }, 500);
+    }
+    count("reader");
     return c.json({ ok: true });
   });
 

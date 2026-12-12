@@ -2296,3 +2296,337 @@ html[data-theme='course'] body {
 
 /* long lens names in other languages (Constant Sum/Difference) wrap inside their card */
 .course h2, .course h3 { overflow-wrap: anywhere; }
+
+/* Dec 12: the 最後の15分 series — main feature at the top of / and the readers' page /15. */
+.l15-feature {
+  background: var(--l-navy);
+  color: var(--l-card);
+}
+.l15-feature .lp2-wrap {
+  padding-top: 48px;
+  padding-bottom: 52px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.l15-feature .kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--l-accent);
+}
+.l15-feature .kicker .badge {
+  letter-spacing: 0.04em;
+  font-size: 13px;
+  color: var(--l-navy);
+  background: var(--l-accent);
+  border-radius: 999px;
+  padding: 4px 12px;
+}
+.l15-feature h2 {
+  font-size: clamp(26px, 4.2vw, 44px);
+  line-height: 1.35;
+  font-weight: 900;
+  word-break: keep-all;
+}
+.l15-feature .lead {
+  color: var(--l-on-navy);
+  max-width: 760px;
+}
+.l15-books {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 20px;
+}
+.l15-book {
+  background: var(--l-card);
+  color: var(--l-text);
+  border-radius: 24px;
+  padding: 20px;
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 18px;
+  align-items: start;
+  box-shadow: 0 18px 40px -28px color-mix(in srgb, var(--l-navy) 60%, transparent);
+}
+.l15-books.on-light .l15-book {
+  border: 1px solid var(--l-line);
+}
+.l15-cover {
+  width: 120px;
+  height: auto;
+  aspect-ratio: 182 / 257;
+  border-radius: 4px;
+  box-shadow: 0 12px 22px -12px color-mix(in srgb, var(--l-navy) 70%, transparent);
+  object-fit: cover;
+}
+.l15-cover.typo {
+  box-sizing: border-box;
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--l-navy);
+  color: var(--l-card);
+  border-top: 6px solid var(--l-accent);
+}
+.l15-cover.typo.v2 {
+  background: var(--l-card);
+  color: var(--l-navy);
+  border: 1px solid var(--l-line);
+  border-top: 6px solid var(--l-navy);
+}
+.l15-cover.typo .series {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  opacity: 0.8;
+}
+.l15-cover.typo strong {
+  font-size: 15px;
+  line-height: 1.35;
+  font-weight: 900;
+}
+.l15-cover.typo .vol {
+  font-size: 11px;
+  font-weight: 900;
+  color: var(--l-accent);
+}
+.l15-cover.typo.v2 .vol {
+  color: var(--l-trap);
+}
+.l15-cover.typo .foot {
+  margin-top: auto;
+  font-size: 9px;
+  line-height: 1.4;
+  opacity: 0.85;
+}
+.l15-book .body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.l15-book .kind {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--l-muted);
+}
+.l15-book h3 {
+  font-size: 18px;
+  line-height: 1.45;
+  font-weight: 900;
+}
+.l15-book .sub {
+  font-size: 14px;
+  line-height: 1.7;
+}
+.l15-book .price {
+  font-weight: 900;
+}
+.l15-book .soon {
+  align-self: flex-start;
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--l-muted);
+  border: 2px dashed var(--l-line);
+  border-radius: 999px;
+  padding: 8px 16px;
+}
+.l15-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 48px;
+  border-radius: 999px;
+  padding: 12px 24px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+  border: 0;
+  cursor: pointer;
+}
+.l15-btn.amazon {
+  align-self: flex-start;
+  margin-top: 6px;
+  background: var(--l-navy);
+  color: var(--l-card);
+}
+.l15-btn.main {
+  background: var(--l-accent);
+  color: var(--l-navy);
+  font-size: 17px;
+  font-weight: 900;
+}
+.l15-btn.main:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.l15-readers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  border: 2px solid var(--l-accent);
+  border-radius: 24px;
+  padding: 20px 24px;
+}
+.l15-readers > div {
+  flex: 1 1 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.l15-readers strong {
+  font-size: 18px;
+  color: var(--l-accent);
+}
+.l15-readers p {
+  color: var(--l-on-navy);
+  line-height: 1.8;
+}
+.l15-page .l15-head {
+  gap: 12px;
+}
+.l15-page .eyebrow {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--l-muted);
+}
+.l15-page h1 {
+  font-size: clamp(30px, 5vw, 48px);
+  font-weight: 900;
+}
+.l15-form {
+  max-width: 560px;
+}
+.l15-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 700;
+}
+.l15-form input,
+.l15-form select {
+  font: inherit;
+  font-size: 17px;
+  min-height: 48px;
+  box-sizing: border-box;
+  padding: 10px 14px;
+  border: 2px solid var(--l-line);
+  border-radius: 12px;
+  background: var(--l-card);
+  color: var(--l-text);
+}
+.l15-form input:focus,
+.l15-form select:focus {
+  outline: none;
+  border-color: var(--l-navy);
+}
+.l15-form .l15-btn.main {
+  background: var(--l-navy);
+  color: var(--l-card);
+}
+.l15-form .error {
+  color: var(--l-trap);
+  font-weight: 700;
+}
+.l15-chapters {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 16px;
+}
+.l15-chapters li {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.l15-chapters .head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+.l15-chapters .pending {
+  flex: none;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--l-muted);
+}
+.l15-chapters.locked li {
+  opacity: 0.6;
+}
+.l15-video {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--l-navy);
+}
+.l15-video iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.l15-video.thumb {
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  background: var(--l-navy) var(--thumb) center / cover no-repeat;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.l15-video .play {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  background: var(--l-accent);
+  color: var(--l-navy);
+}
+.l15-video .sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+@media (max-width: 700px) {
+  .l15-book {
+    grid-template-columns: 96px 1fr;
+    padding: 16px;
+    gap: 14px;
+  }
+  .l15-cover {
+    width: 96px;
+  }
+  .l15-cover.typo {
+    padding: 10px 8px;
+  }
+  .l15-cover.typo strong {
+    font-size: 12px;
+  }
+  .l15-readers .l15-btn.main {
+    width: 100%;
+  }
+}

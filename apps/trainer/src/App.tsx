@@ -10,6 +10,7 @@ import { DevScenes } from './dev/DevScenes';
 import { rememberSrc, srcFrom, track } from './launch/analytics';
 import { BookVisit, Redirect } from './launch/BookVisit';
 import { External, GoPreorder, Landing, Privacy, Thanks } from './launch/Landing';
+import { Last15Page } from './launch/Last15';
 import { Open } from './launch/Open';
 import { TrialStart } from './launch/Trial';
 import { usePath } from './launch/navigate';
@@ -68,6 +69,8 @@ export function App() {
   const trial = /^\/trial\/([\w-]+)\/?$/.exec(path);
   if (trial) return <TrialStart passId={trial[1]!} />;
   // WO-024: the order email's access link.
+  // Dec 12: the 最後の15分 readers' page (12 chapter videos after an email).
+  if (/^\/(15|last15)\/?$/.test(path)) return <Last15Page />;
   if (path === '/open') return <Open />;
   if (path === '/privacy') return <Privacy />;
   if (path === '/external') return <External />;
