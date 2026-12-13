@@ -4,8 +4,9 @@ import { createRoot } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Landing } from './Landing';
-import { Last15Feature, Last15Page, sendReader } from './Last15';
-import { LAST15, last15Unlocked, youtubeId } from './last15.config';
+import { Last15Page, sendReader } from './Last15';
+import { OTHER_BOOKS, SHELF, Shelf } from './Shelf';
+import { last15Unlocked, youtubeId } from './last15.config';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -24,18 +25,23 @@ describe('最後の15分 series (Dec 12)', () => {
     expect(youtubeId('not a link')).toBeNull();
   });
 
-  it('leads the landing page, with both books and the way to the videos', () => {
+  it('the shelf leads the landing page: app + every Amazon book, one card each', () => {
     const html = renderToStaticMarkup(<Landing />);
-    expect(html.indexOf('id="last15"')).toBeGreaterThan(-1);
-    expect(html.indexOf('id="last15"')).toBeLessThan(html.indexOf('lp2-hero'));
-    expect(html).toContain('href="/15"');
-    for (const b of LAST15.books) expect(html).toContain(`data-book="${b.id}"`);
+    expect(html.indexOf('id="shelf"')).toBeGreaterThan(-1);
+    expect(html.indexOf('id="shelf"')).toBeLessThan(html.indexOf('lp2-hero'));
+    expect(html).not.toContain('id="books"');
+    const ids = [...html.matchAll(/class="sh-card[^"]*" href="[^"]*" data-card="([^"]+)"/g)].map((m) => m[1]);
+    expect(ids).toEqual(['last15-1', 'last15-2', 'lens-app', 'lens-book-chugaku-1', 'lens-book-koukou-1', 'lens-book-daigaku-1', 'wariai-100']);
   });
 
-  it('says 近日発売 until an Amazon link is set', () => {
-    const html = renderToStaticMarkup(<Last15Feature />);
-    expect(html).toContain('近日発売');
-    expect(html).not.toContain('Amazonで見る');
+  it('the 最後の15分 cards open /15; the app opens the courses; the 割合 book opens Amazon', () => {
+    const html = renderToStaticMarkup(<Shelf />);
+    expect(html).toContain('href="/15" data-card="last15-1"');
+    expect(html).toContain('href="/15" data-card="last15-2"');
+    expect(html).toContain('href="#courses" data-card="lens-app"');
+    expect(html).toContain(`href="${OTHER_BOOKS[0]!.amazonUrl}" data-card="wariai-100" target="_blank"`);
+    expect(html).toContain(SHELF.videos);
+    expect(html).toContain(SHELF.soonBadge);
   });
 
   it('posts the email and maps the answers', async () => {
