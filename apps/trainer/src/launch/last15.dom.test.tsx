@@ -48,11 +48,11 @@ describe('最後の15分 series (Dec 12)', () => {
   it('the 最後の15分 cards open /15; the app opens the courses; the 割合 book opens Amazon', () => {
     const html = renderToStaticMarkup(<Shelf />);
     expect(html).toContain('href="/15" data-card="last15-1"');
-    expect(html).toContain('href="/15" data-card="last15-2"');
+    expect(html).toContain('href="https://www.amazon.co.jp/dp/B0HVXWBMC3" data-card="last15-2" target="_blank"');
     expect(html).toContain('href="/lens" data-card="lens-app"');
     expect(html).toContain(`href="${OTHER_BOOKS[0]!.amazonUrl}" data-card="wariai-100" target="_blank"`);
     expect(html).toContain(SHELF.videos);
-    expect(html).toContain(SHELF.soonBadge);
+    expect(html).toContain(SHELF.newBadge);
   });
 
   it('posts the email and maps the answers', async () => {

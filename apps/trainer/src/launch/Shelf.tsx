@@ -56,12 +56,14 @@ export function shelfCards(): ShelfCard[] {
   LAST15.books.forEach((b, i) =>
     cards.push({
       id: b.id,
-      href: '/15',
-      external: false,
+      // 第1巻 opens its 12 chapter videos (/15); 第2巻 has no videos, so once on Amazon it opens Amazon.
+      href: i > 0 && b.amazonUrl ? b.amazonUrl : '/15',
+      external: i > 0 && !!b.amazonUrl,
       label: b.kind,
       title: b.title,
       sub: b.subtitle,
-      cta: i === 0 ? SHELF.videos : SHELF.series,
+      price: b.price ?? undefined,
+      cta: i === 0 ? SHELF.videos : b.amazonUrl ? SHELF.amazon : SHELF.series,
       badge: b.amazonUrl ? SHELF.newBadge : SHELF.soonBadge,
       cover: b.cover,
       typo: { top: '中学受験算数', title: i === 0 ? ['最後の15分、', '最初の一手。'] : ['最後の15分、', '最初の一手。', '実践100題'], foot: i === 0 ? '解説編・48題' : '黄金の下書きトレーニング帳', tone: i === 0 ? 'navy' : 'paper' },
