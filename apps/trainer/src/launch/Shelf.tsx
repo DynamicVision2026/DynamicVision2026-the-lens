@@ -69,7 +69,7 @@ export function shelfCards(): ShelfCard[] {
   );
   cards.push({
     id: 'lens-app',
-    href: '#courses',
+    href: '/lens',
     external: false,
     label: SHELF.app.label,
     title: SHELF.app.title,

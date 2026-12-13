@@ -3,6 +3,7 @@ import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { Home } from './Home';
 import { Landing } from './Landing';
 import { Last15Page, sendReader } from './Last15';
 import { OTHER_BOOKS, SHELF, Shelf } from './Shelf';
@@ -25,20 +26,30 @@ describe('最後の15分 series (Dec 12)', () => {
     expect(youtubeId('not a link')).toBeNull();
   });
 
-  it('the shelf leads the landing page: app + every Amazon book, one card each', () => {
-    const html = renderToStaticMarkup(<Landing />);
-    expect(html.indexOf('id="shelf"')).toBeGreaterThan(-1);
-    expect(html.indexOf('id="shelf"')).toBeLessThan(html.indexOf('lp2-hero'));
-    expect(html).not.toContain('id="books"');
+  it('the front page (/): hero, then the shelf (app + every Amazon book), 運営会社, お問い合わせ', () => {
+    const html = renderToStaticMarkup(<Home />);
+    const at = (x: string) => html.indexOf(x);
+    expect(at('hm-hero')).toBeGreaterThan(-1);
+    expect(at('hm-hero')).toBeLessThan(at('id="shelf"'));
+    expect(at('id="shelf"')).toBeLessThan(at('id="company"'));
+    expect(at('id="company"')).toBeLessThan(at('id="contact"'));
+    expect(html).toContain('href="mailto:info@beyondculture.ai?subject=');
+    expect(html).not.toContain('<form');
     const ids = [...html.matchAll(/class="sh-card[^"]*" href="[^"]*" data-card="([^"]+)"/g)].map((m) => m[1]);
     expect(ids).toEqual(['last15-1', 'last15-2', 'lens-app', 'lens-book-chugaku-1', 'lens-book-koukou-1', 'lens-book-daigaku-1', 'wariai-100']);
+  });
+
+  it('the course page (/lens) no longer repeats the shelf', () => {
+    const html = renderToStaticMarkup(<Landing />);
+    expect(html).not.toContain('id="shelf"');
+    expect(html).toContain('href="/#shelf"');
   });
 
   it('the 最後の15分 cards open /15; the app opens the courses; the 割合 book opens Amazon', () => {
     const html = renderToStaticMarkup(<Shelf />);
     expect(html).toContain('href="/15" data-card="last15-1"');
     expect(html).toContain('href="/15" data-card="last15-2"');
-    expect(html).toContain('href="#courses" data-card="lens-app"');
+    expect(html).toContain('href="/lens" data-card="lens-app"');
     expect(html).toContain(`href="${OTHER_BOOKS[0]!.amazonUrl}" data-card="wariai-100" target="_blank"`);
     expect(html).toContain(SHELF.videos);
     expect(html).toContain(SHELF.soonBadge);

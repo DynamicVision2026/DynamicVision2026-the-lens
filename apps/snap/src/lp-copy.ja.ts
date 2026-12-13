@@ -9,7 +9,7 @@ export const LEGAL_URL = "https://soul-id-2.myshopify.com/policies/legal-notice"
 export const BUY_URL = "https://soul-id-2.myshopify.com/products/%E3%81%A4%E3%81%BE%E3%81%9A%E3%81%8D%E3%83%9E%E3%83%83%E3%83%97-%E5%B9%B4%E9%96%93%E3%83%97%E3%83%A9%E3%83%B3-1%E5%B9%B4%E9%96%93";
 export const SITE_URL = "https://tsumazuki.beyondculture.ai";
 /** 視点レンズ: the three courses (each includes a year of つまずきマップ). */
-export const LENS_COURSES_URL = "https://lens.beyondculture.ai/#courses";
+export const LENS_COURSES_URL = "https://lens.beyondculture.ai/lens#courses";
 
 export const lp = {
   meta: {

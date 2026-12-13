@@ -11,7 +11,7 @@ import { Fragment, useEffect, type CSSProperties } from 'react';
 import { LAUNCH } from '../launch.config';
 import { track } from './analytics';
 import { BookLink } from './BookLink';
-import { SHELF, Shelf } from './Shelf';
+import { SHELF } from './Shelf';
 import { EXTERNAL, FOOTER, LANDING, PRIVACY, PROPOSED } from './copy';
 import { preorderHref } from './tracking';
 
@@ -74,7 +74,7 @@ export function freeLenses(): Set<string> {
 }
 
 /** Zen Kaku Gothic New (type.family_landing), loaded on the landing page only. */
-function useLandingFont() {
+export function useLandingFont() {
   useEffect(() => {
     const family = tokens.type.family_landing;
     if (!family || document.getElementById('lp-font')) return;
@@ -86,7 +86,7 @@ function useLandingFont() {
   }, []);
 }
 
-function Logo() {
+export function Logo() {
   return (
     <svg width={34} height={34} viewBox="0 0 34 34" aria-hidden="true" className="lp-logo-mark">
       <circle cx={15} cy={15} r={11} fill="none" stroke="currentColor" strokeWidth={2.5} />
@@ -109,7 +109,7 @@ export function Landing() {
           <span>{LANDING.logo}</span>
         </a>
         <nav className="lp2-nav">
-          <a href="#shelf">{SHELF.title}</a>
+          <a href="/#shelf">{SHELF.title}</a>
           <a href="#courses">{LANDING.nav.courses}</a>
           <a href="#faq">{LANDING.nav.faq}</a>
           <a href="#access" className="pill">
@@ -120,9 +120,6 @@ export function Landing() {
       </header>
 
       <main>
-        {/* Dec 13 (Brian): the front page is a shelf — the app plus every Amazon book, one card each; the
-            最後の15分 QR code lands here and its cards open /15 (the 12 chapter videos). */}
-        <Shelf />
 
         <section className="lp2-wrap lp2-hero">
           <p className="eyebrow">{LANDING.eyebrow}</p>

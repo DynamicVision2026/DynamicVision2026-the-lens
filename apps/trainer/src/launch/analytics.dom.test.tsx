@@ -123,7 +123,7 @@ describe('on (a test ID)', () => {
 
   it('select_course: 「このコースを買う」 on the landing page and on a locked course', () => {
     on();
-    visit('/');
+    visit('/lens');
     act(() => host.querySelectorAll<HTMLAnchorElement>('.lp2-btn.buy')[1]!.click());
     visit('/pass/daigaku_juken');
     act(() => host.querySelector<HTMLAnchorElement>('.locked-note a.go')!.click());

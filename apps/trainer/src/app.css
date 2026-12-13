@@ -2727,3 +2727,100 @@ html[data-theme='course'] body {
     font-size: 16px;
   }
 }
+
+/* Dec 13: the official front page (/) — hero, shelf, 運営会社, お問い合わせ. */
+.hm-brand span {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+.hm-brand small {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--l-muted);
+  letter-spacing: 0.06em;
+}
+.hm-hero {
+  padding-top: 40px;
+  padding-bottom: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.hm-hero .eyebrow {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--l-muted);
+}
+.hm-hero h1 {
+  display: flex;
+  flex-direction: column;
+  font-size: clamp(30px, 5.4vw, 56px);
+  line-height: 1.3;
+  font-weight: 900;
+  word-break: keep-all;
+}
+.hm-hero .sub {
+  max-width: 720px;
+  font-size: 17px;
+  line-height: 1.9;
+}
+.hm-hero .note {
+  color: var(--l-muted);
+  font-size: 14px;
+}
+.hm-company dl {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+.hm-company dl > div {
+  display: grid;
+  grid-template-columns: 9em 1fr;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--l-line);
+}
+.hm-company dl > div:last-child {
+  border-bottom: 0;
+}
+.hm-company dt {
+  font-weight: 700;
+  color: var(--l-muted);
+}
+.hm-company dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.hm-company a,
+.hm-contact a.hm-mail {
+  color: var(--l-navy);
+  font-weight: 700;
+}
+.hm-contact .lp2-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  max-width: 760px;
+}
+.hm-contact .hm-mail {
+  font-size: clamp(20px, 3.4vw, 28px);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 700px) {
+  .hm-company dl > div {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .hm-contact .lp2-btn {
+    align-self: stretch;
+    text-align: center;
+  }
+}
+.hm-hero .lp2-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}

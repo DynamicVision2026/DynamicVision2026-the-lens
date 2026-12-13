@@ -109,7 +109,7 @@ function Locked({ passId, trial }: { passId: string; trial: TrialState }) {
       {bookReader(passId) && <p className="lede book-more">{t('case.bookMore')}</p>}
       <p className="lede actions">
         <CourseButtons passId={passId} trial={trial} />{' '}
-        <a className="go ghost" href="/#access">
+        <a className="go ghost" href="/lens#access">
           {t('case.owned')}
         </a>
       </p>
@@ -119,7 +119,7 @@ function Locked({ passId, trial }: { passId: string; trial: TrialState }) {
 
 /** 「このコースを買う」 and, before any trial, 「無料ではじめる（3日間）」 (also the book reader's masterclass end card). */
 export function CourseButtons({ passId, trial = trialState(passId) }: { passId: string; trial?: TrialState }) {
-  const shop = LAUNCH.passes[passId]?.shopUrl ?? '/#courses';
+  const shop = LAUNCH.passes[passId]?.shopUrl ?? '/lens#courses';
   return (
     <>
       <a className="go" href={shop} onClick={() => track({ name: 'select_course', params: { pass: passId } })}>

@@ -83,7 +83,7 @@ const COPY = pick<typeof COPY_JA>({
   },
 });
 /** WO-024: the landing page's courses (three Passes, each with its own Shopify product). */
-const PREORDER_PATH = '/#courses';
+const PREORDER_PATH = '/lens#courses';
 
 /** Whole seconds, with tenths under 10 s. */
 const secondsText = (s: number) => (s < 10 ? s.toFixed(1) : String(Math.round(s)));
