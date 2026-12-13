@@ -10,6 +10,7 @@ import { DevScenes } from './dev/DevScenes';
 import { rememberSrc, srcFrom, track } from './launch/analytics';
 import { BookVisit, Redirect } from './launch/BookVisit';
 import { External, GoPreorder, Landing, Privacy, Thanks } from './launch/Landing';
+import { Home, LENS_ANCHORS } from './launch/Home';
 import { Last15Page } from './launch/Last15';
 import { Open } from './launch/Open';
 import { TrialStart } from './launch/Trial';
@@ -76,7 +77,14 @@ export function App() {
   if (path === '/external') return <External />;
   if (path === '/thanks') return <Thanks />;
   if (path === '/go/preorder') return <GoPreorder short={short} />;
-  return <Landing />;
+  // Dec 13: / is the official front page (the app + every book); the 視点レンズ course page is /lens.
+  if (/^\/lens\/?$/.test(path)) return <Landing />;
+  if (LENS_ANCHORS.test(window.location.hash)) {
+    // An old link to a course section on / (/#courses, /#access …): the course page now lives on /lens.
+    window.history.replaceState(null, '', `/lens${window.location.search}${window.location.hash}`);
+    return <Landing />;
+  }
+  return <Home />;
 }
 
 /** A lesson step behind its access (WO-024 §3a, WO-027). */

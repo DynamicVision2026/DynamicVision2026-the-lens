@@ -43,37 +43,6 @@ function BookCard({ book, n }: { book: Last15Book; n: number }) {
   );
 }
 
-/** The top of the landing page: the series, its two books, and the readers' way in to the videos. */
-export function Last15Feature() {
-  const live = LAST15.books.some((b) => b.amazonUrl);
-  return (
-    <section className="l15-feature" id="last15">
-      <div className="lp2-wrap">
-        <p className="kicker">
-          {L15.kicker}
-          <span className="badge">{live ? L15.liveBadge : L15.soonBadge}</span>
-        </p>
-        <h2>『{LAST15.series}』</h2>
-        <p className="lead">{L15.lead}</p>
-        <div className="l15-books">
-          {LAST15.books.map((b, i) => (
-            <BookCard key={b.id} book={b} n={i + 1} />
-          ))}
-        </div>
-        <div className="l15-readers">
-          <div>
-            <strong>{L15.readersTitle}</strong>
-            <p>{L15.readersBody}</p>
-          </div>
-          <a className="l15-btn main" href="/15">
-            {L15.readersCta} →
-          </a>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 type FormState = 'idle' | 'sending' | 'bad' | 'failed' | 'busy';
 
 /** POST the reader's email; true when stored. */
