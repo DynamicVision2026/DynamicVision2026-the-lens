@@ -50,7 +50,7 @@ export const LAST15 = {
   ] as Last15Book[],
   /** Brian, Dec 12: the 12 chapters as printed in Book 1. */
   chapters: [
-    { title: '動く点と面積の変化', youtube: '' },
+    { title: '動く点と面積の変化', youtube: 'https://youtu.be/HSkaPVEuX0U' },
     { title: '平面図形の比と面積', youtube: '' },
     { title: '規則性', youtube: '' },
     { title: '整数', youtube: '' },
