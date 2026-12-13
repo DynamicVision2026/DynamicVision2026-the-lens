@@ -1,0 +1,43 @@
+name: 最後の15分 ad narration
+
+# 『中学受験算数 最後の15分、最初の一手。』 YouTube ad + Shorts: VOICEVOX narration (same voice as the つまずきマップ
+# guide) made on GitHub's runner from apps/snap/video/last15-narration.json, pushed to the branch last15/voice-out.
+
+on:
+  push:
+    branches: ["last15/ads"]
+    paths: ["apps/snap/video/last15-narration.json", ".github/workflows/last15-voice.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    services:
+      voicevox:
+        image: voicevox/voicevox_engine:cpu-latest
+        ports:
+          - 50021:50021
+    steps:
+      - uses: actions/checkout@v4
+      - name: Wait for the VOICEVOX engine
+        run: |
+          for _ in $(seq 1 90); do
+            curl -sf http://127.0.0.1:50021/version && exit 0
+            sleep 2
+          done
+          echo "VOICEVOX engine did not start" && exit 1
+      - name: Narration
+        env:
+          NARRATION: last15-narration.json
+          AUDIO_OUT: audio-last15
+        run: python3 apps/snap/video/make_narration.py
+      - name: Push to last15/voice-out
+        run: |
+          git config user.name "lens-voice-bot"
+          git config user.email "lens-voice-bot@users.noreply.github.com"
+          git checkout -B last15/voice-out
+          git add -f apps/snap/video/audio-last15
+          git commit -m "最後の15分 ad narration (VOICEVOX)"
+          git push -f origin last15/voice-out
