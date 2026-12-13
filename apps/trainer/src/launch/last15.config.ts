@@ -31,7 +31,7 @@ export const LAST15 = {
   books: [
     {
       id: 'last15-1',
-      kind: '1冊目　解説編・48題',
+      kind: '第1巻　解説編・48題',
       title: '中学受験算数 最後の15分、最初の一手。',
       subtitle: '合否を分ける最後の2つの大問を、白紙にしない48題',
       amazonUrl: '',
@@ -40,12 +40,12 @@ export const LAST15 = {
     },
     {
       id: 'last15-2',
-      kind: '2冊目　練習編・100題',
+      kind: '第2巻　実践編・100題',
       title: '最後の15分、最初の一手。実践100題',
       subtitle: '黄金の下書きトレーニング帳',
       amazonUrl: '',
       price: null,
-      cover: '',
+      cover: '/books/last15-2.jpg',
     },
   ] as Last15Book[],
   /** Brian, Dec 12: the 12 chapters as printed in Book 1. */

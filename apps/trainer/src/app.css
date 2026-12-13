@@ -2669,9 +2669,7 @@ html[data-theme='course'] body {
   flex: 1;
 }
 .sh-card .badge {
-  position: absolute;
-  top: 12px;
-  right: 12px;
+  align-self: flex-start;
   font-size: 12px;
   font-weight: 900;
   color: var(--l-navy);
