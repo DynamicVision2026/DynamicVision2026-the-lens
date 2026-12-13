@@ -12,10 +12,10 @@ import { LAST15 } from './last15.config';
 export const OTHER_BOOKS = [
   {
     id: 'wariai-100',
-    label: '小5〜小6・世界の子どもの“ずるい”とき方',
+    label: '小学5・6年・世界の子どもの“ずるい”とき方',
     title: '割合 100%攻略本',
     amazonUrl: 'https://www.amazon.co.jp/dp/B0HTQWG8DY',
-    cover: '',
+    cover: '/books/wariai-100.jpg',
   },
 ];
 
