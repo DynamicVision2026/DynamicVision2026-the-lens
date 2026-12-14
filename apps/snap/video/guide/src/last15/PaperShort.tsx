@@ -198,7 +198,7 @@ function Paper({ sp }: { sp: Spec }) {
           {circled.map((q, i) => {
             const p = interpolate(f, [MARU + i * 10, MARU + i * 10 + 8], [0, 1], clamp);
             const cx = q.x + q.w / 2, cy = q.y + q.size * 0.54;
-            return <ellipse key={i} cx={cx} cy={cy} rx={q.w / 2 + 34} ry={q.size * 0.58} fill="none" stroke={RED} strokeWidth={7} pathLength={1} strokeDasharray={1} strokeDashoffset={1 - p} strokeLinecap="round" opacity={p > 0 ? 0.9 : 0} transform={`rotate(-5 ${cx} ${cy})`} />;
+            return <ellipse key={i} cx={cx} cy={cy} rx={q.w / 2 + 34} ry={q.w > 250 ? q.size * 0.82 : q.size * 0.58} fill="none" stroke={RED} strokeWidth={7} pathLength={1} strokeDasharray={1} strokeDashoffset={1 - p} strokeLinecap="round" opacity={p > 0 ? 0.9 : 0} transform={`rotate(${q.w > 250 ? -1.5 : -5} ${cx} ${cy})`} />;
           })}
         </svg>
         {f >= BOOK && (
