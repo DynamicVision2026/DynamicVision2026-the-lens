@@ -3,7 +3,7 @@
 import { useState, type CSSProperties, type FormEvent } from 'react';
 import { rememberedSrc, track } from './analytics';
 import { Footer, PAGE_VARS } from './Landing';
-import { L15, LAST15, READER_GRADES, anyLast15Video, last15Unlocked, rememberLast15Unlock, youtubeId, type Last15Book } from './last15.config';
+import { L15, LAST15, READER_GRADES, allLast15Videos, last15Unlocked, releaseLabel, rememberLast15Unlock, youtubeId, type Last15Book } from './last15.config';
 
 /** The book's cover: the image once added, else a typographic cover in the series' colours. */
 function Cover({ book, n }: { book: Last15Book; n: number }) {
@@ -156,8 +156,11 @@ export function Last15Page({ send = sendReader }: { send?: typeof sendReader }) 
         ) : null}
 
         <section className="lp2-wrap lp2-section" id="chapters">
-          <h2>{L15.chaptersTitle}</h2>
-          {!anyLast15Video() && <p className="note">{L15.pendingNote}</p>}
+          <h2>
+            {L15.chaptersTitle}
+            {!allLast15Videos() && <span className="l15-rolling">{L15.rolling}</span>}
+          </h2>
+          {!allLast15Videos() && <p className="note">{L15.pendingNote}</p>}
           <ol className={`l15-chapters${unlocked ? '' : ' locked'}`}>
             {LAST15.chapters.map((c, i) => {
               const id = youtubeId(c.youtube);
@@ -166,7 +169,7 @@ export function Last15Page({ send = sendReader }: { send?: typeof sendReader }) 
                 <li key={i} className="lp2-card" data-ready={id ? 'yes' : 'no'}>
                   <div className="head">
                     <strong>{label}</strong>
-                    {!id && <span className="pending">{L15.pending}</span>}
+                    {!id && <span className="pending">{releaseLabel(c.release)}</span>}
                   </div>
                   {unlocked && id && <Video id={id} title={label} />}
                 </li>

@@ -7,7 +7,7 @@ import { Home } from './Home';
 import { Landing } from './Landing';
 import { Last15Page, sendReader } from './Last15';
 import { OTHER_BOOKS, SHELF, Shelf } from './Shelf';
-import { last15Unlocked, youtubeId } from './last15.config';
+import { LAST15, last15Unlocked, releaseLabel, todayJst, youtubeId } from './last15.config';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -53,6 +53,22 @@ describe('最後の15分 series (Dec 12)', () => {
     expect(html).toContain(`href="${OTHER_BOOKS[0]!.amazonUrl}" data-card="wariai-100" target="_blank"`);
     expect(html).toContain(SHELF.videos);
     expect(html).toContain(SHELF.newBadge);
+  });
+
+  it('a chapter without its video shows its release date, then まもなく公開 once the date has come (Japan time)', () => {
+    const dec14 = Date.parse('2026-12-14T03:00:00Z');
+    expect(todayJst(Date.parse('2026-12-17T16:00:00Z'))).toBe('2026-12-18'); // 01:00 JST
+    expect(releaseLabel('2026-12-18', dec14)).toBe('12月18日 公開予定');
+    expect(releaseLabel('2027-01-07', dec14)).toBe('1月7日 公開予定');
+    expect(releaseLabel('2026-12-18', Date.parse('2026-12-18T01:00:00Z'))).toBe('まもなく公開');
+    expect(releaseLabel('', dec14)).toBe('まもなく公開');
+  });
+
+  it('prices: 第1巻 ¥2,580, 第2巻 ¥1,650', () => {
+    expect(LAST15.books.map((b) => b.price)).toEqual([2580, 1650]);
+    const html = renderToStaticMarkup(<Shelf />);
+    expect(html).toContain('¥2,580（税込）');
+    expect(html).toContain('¥1,650（税込）');
   });
 
   it('posts the email and maps the answers', async () => {

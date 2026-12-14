@@ -24,6 +24,8 @@ export interface Last15Book {
 export interface Last15Chapter {
   title: string;
   youtube: string;
+  /** Planned release date (Japan time, 'YYYY-MM-DD') shown until the video is added; '' = まもなく公開. */
+  release: string;
 }
 
 export const LAST15 = {
@@ -35,7 +37,7 @@ export const LAST15 = {
       title: '中学受験算数 最後の15分、最初の一手。',
       subtitle: '合否を分ける最後の2つの大問を、白紙にしない48題',
       amazonUrl: 'https://www.amazon.co.jp/dp/B0HVXF418Z',
-      price: null,
+      price: 2580,
       cover: '/books/last15-1.jpg',
     },
     {
@@ -44,24 +46,24 @@ export const LAST15 = {
       title: '中学受験算数 実践100題 黄金の下書きトレーニング帳',
       subtitle: '本番と同じ「順不同」で、最初の一手を体にしみこませる',
       amazonUrl: 'https://www.amazon.co.jp/dp/B0HVXWBMC3',
-      price: 1500,
+      price: 1650,
       cover: '/books/last15-2.jpg',
     },
   ] as Last15Book[],
-  /** Brian, Dec 12: the 12 chapters as printed in Book 1. */
+  /** Brian, Dec 12: the 12 chapters as printed in Book 1. Release dates (Dec 14): draft schedule, every 2 days. */
   chapters: [
-    { title: '動く点と面積の変化', youtube: 'https://youtu.be/HSkaPVEuX0U' },
-    { title: '平面図形の比と面積', youtube: '' },
-    { title: '規則性', youtube: '' },
-    { title: '整数', youtube: '' },
-    { title: '場合の数', youtube: '' },
-    { title: '新しいルール', youtube: '' },
-    { title: '速さ', youtube: '' },
-    { title: '特殊算', youtube: '' },
-    { title: '割合と比', youtube: '' },
-    { title: '立体', youtube: '' },
-    { title: '水そう', youtube: '' },
-    { title: '立体の切断と体積', youtube: '' },
+    { title: '動く点と面積の変化', youtube: 'https://youtu.be/HSkaPVEuX0U', release: '' },
+    { title: '平面図形の比と面積', youtube: '', release: '2026-12-18' },
+    { title: '規則性', youtube: '', release: '2026-12-20' },
+    { title: '整数', youtube: '', release: '2026-12-22' },
+    { title: '場合の数', youtube: '', release: '2026-12-24' },
+    { title: '新しいルール', youtube: '', release: '2026-12-26' },
+    { title: '速さ', youtube: '', release: '2026-12-28' },
+    { title: '特殊算', youtube: '', release: '2026-12-30' },
+    { title: '割合と比', youtube: '', release: '2027-01-01' },
+    { title: '立体', youtube: '', release: '2027-01-03' },
+    { title: '水そう', youtube: '', release: '2027-01-05' },
+    { title: '立体の切断と体積', youtube: '', release: '2027-01-07' },
   ] as Last15Chapter[],
   /** Where the reader's email goes (the つまずきマップ server; it accepts posts from lens.beyondculture.ai only). */
   readerApi: (import.meta.env?.VITE_READER_API as string | undefined) || 'https://tsumazuki.beyondculture.ai/api/reader',
@@ -77,6 +79,19 @@ export function youtubeId(v: string): string | null {
 }
 
 export const anyLast15Video = () => LAST15.chapters.some((c) => youtubeId(c.youtube));
+export const allLast15Videos = () => LAST15.chapters.every((c) => youtubeId(c.youtube));
+
+/** Today in Japan as 'YYYY-MM-DD'. */
+export function todayJst(now = Date.now()): string {
+  return new Date(now + 9 * 3600_000).toISOString().slice(0, 10);
+}
+
+/** The label of a chapter whose video isn't added yet: its release date while it's ahead, else まもなく公開. */
+export function releaseLabel(release: string, now = Date.now()): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(release) || release <= todayJst(now)) return L15.soonLabel;
+  const [, m, d] = release.split('-').map(Number);
+  return L15.releaseOn(m!, d!);
+}
 
 const UNLOCK_KEY = 'lens.v1.last15';
 let unlockedMemory = false;
@@ -131,8 +146,10 @@ export const L15 = {
   tooMany: '短い時間に何度も送信されました。しばらくしてから、もう一度お試しください。',
   chaptersTitle: '各章の動画',
   chapter: (n: number) => `第${n}章`,
-  pending: '準備中',
-  pendingNote: '動画は順に公開します。公開した章から、このページでご覧いただけます。',
+  rolling: '順次公開',
+  releaseOn: (m: number, d: number) => `${m}月${d}日 公開予定`,
+  soonLabel: 'まもなく公開',
+  pendingNote: '動画は順次公開しています。公開日になった章から、このページでご覧いただけます。',
   play: '再生する',
   booksTitle: 'シリーズの本',
   back: 'トップへ',
