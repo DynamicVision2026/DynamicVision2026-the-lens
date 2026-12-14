@@ -18,8 +18,8 @@ export type PaperProps = { k: "stairs" | "clock" | "cut" };
 const RED = "#d8372b";
 const YEL = "#f3cf5b";
 const HOOK = 3.4; // seconds (inside the paper part)
-const OPEN = 7.2; // opening: countdown → the last two 大問 decide → the boss appears
-const END = 10; // ending: boss down → key message → the big book
+const OPEN = 9; // opening: countdown → the last-month strategy (基礎は広げない／最後の2つの大問に集中) → the boss appears
+const END = 10.8; // ending: boss down → the strategy again → the big book
 type W = { text: string; x: number; y: number; size: number; a: number; b: number; w: number; maru?: boolean };
 type Box = { x: number; y: number; w: number; h: number; a: number; b: number };
 type Arc = { p: [number, number, number, number, number, number]; a: number; b: number }; // x1,y1, cx,cy, x2,y2
@@ -411,13 +411,13 @@ function Hud({ sp }: { sp: Spec }) {
 }
 
 const Sx = ({ at, src, volume = 0.5 }: { at: number; src: string; volume?: number }) => (
-  <Sequence from={Math.max(0, Math.round(at))} durationInFrames={70} layout="none"><Audio src={staticFile(`last15/sfx/${src}.wav`)} volume={volume} /></Sequence>
+  <Sequence from={Math.max(0, Math.round(at))} durationInFrames={70} layout="none"><Audio src={staticFile(`last15/sfx8/${src}.wav`)} volume={volume * 0.7} /></Sequence>
 );
 
 // ------------------------------------------------------------ opening: あと30日 → 最後の2つの大問 → ラスボス出現
 function Opening({ sp }: { sp: Spec }) {
   const f = useCurrentFrame();
-  const B2 = s(2.3), B3 = s(4.7);
+  const B2 = s(2.3), B2b = s(4.5), B3 = s(6.5);
   const day = Math.round(interpolate(f, [4, 38], [99, 30], clamp));
   const slam = pop(f, 38, 9);
   const rows = ["大問1", "大問2", "大問3", "大問4", "大問5", "大問6"];
@@ -432,29 +432,34 @@ function Opening({ sp }: { sp: Spec }) {
             <div style={{ fontFamily: G, fontWeight: 700, fontSize: 400, lineHeight: 1.1, textAlign: "center", color: K.ink, filter: f < 38 ? "blur(3px)" : "none" }}>{day}</div>
             <div style={{ position: "absolute", right: 40, bottom: 30, fontFamily: G, fontWeight: 700, fontSize: 90, color: K.ink }}>日</div>
           </div>
-          <div style={{ position: "absolute", left: 0, right: 0, top: 1200, textAlign: "center", fontFamily: G, fontWeight: 700, fontSize: 92, color: YEL, transform: `scale(${pop(f, 44, 9)})` }}>もう、1か月。</div>
+          <div style={{ position: "absolute", left: 0, right: 0, top: 1200, textAlign: "center", fontFamily: G, fontWeight: 700, fontSize: 92, color: YEL, transform: `scale(${pop(f, 44, 9)})` }}>最後の1か月の作戦。</div>
         </AbsoluteFill>
       )}
       {f >= B2 && f < B3 && (
         <AbsoluteFill>
-          <div style={{ position: "absolute", left: 30, right: 30, top: 190, textAlign: "center", fontFamily: G, fontWeight: 700, fontSize: 80, lineHeight: 1.3, color: "#fff", transform: `scale(${0.85 + 0.15 * pop(f, B2, 12)})` }}>合否を分けるのは<br /><Y>最後の2つの大問。</Y></div>
+          {f < B2b ? (
+            <div style={{ position: "absolute", left: 30, right: 30, top: 190, textAlign: "center", fontFamily: G, fontWeight: 700, fontSize: 84, lineHeight: 1.3, color: "#fff", transform: `scale(${0.85 + 0.15 * pop(f, B2, 12)})` }}>基礎は、<br /><span style={{ color: "#6fd08c" }}>もう広げない。</span></div>
+          ) : (
+            <div style={{ position: "absolute", left: 30, right: 30, top: 190, textAlign: "center", fontFamily: G, fontWeight: 700, fontSize: 84, lineHeight: 1.3, color: "#fff", transform: `scale(${0.85 + 0.15 * pop(f, B2b, 9)})` }}><Y>最後の2つの大問</Y>に<br />集中する。</div>
+          )}
           <div style={{ position: "absolute", left: 130, top: 520, width: 820, background: "#fff", borderRadius: 12, padding: "24px 36px 30px", boxShadow: "0 40px 90px rgba(0,0,0,0.6)", transform: `translateY(${(1 - pop(f, B2, 14)) * 500}px) rotate(-1.5deg)`, fontFamily: G, color: K.ink }}>
             <div style={{ fontSize: 40, fontWeight: 700, borderBottom: `4px solid ${K.ink}`, paddingBottom: 10 }}>算数　解答用紙</div>
             {rows.map((r, i) => {
               const last = i >= 4;
               const at = B2 + 12 + i * 4;
-              const glow = last ? 0.5 + 0.5 * Math.sin((f - B2) / 3) : 0;
+              const on = f >= B2b;
+              const glow = last && on ? 0.5 + 0.5 * Math.sin((f - B2b) / 3) : 0;
               return (
-                <div key={r} style={{ display: "flex", alignItems: "center", height: last ? 150 : 84, borderBottom: "2px solid #dfe4ea", background: last && f >= B2 + 34 ? `rgba(216,55,43,${0.1 + glow * 0.22})` : "transparent", margin: "0 -36px", padding: "0 36px" }}>
-                  <div style={{ width: 150, fontSize: 36, fontWeight: 700, color: last && f >= B2 + 34 ? RED : K.ink }}>{r}</div>
-                  <div style={{ flex: 1 }} />
+                <div key={r} style={{ display: "flex", alignItems: "center", height: last ? 150 : 84, borderBottom: "2px solid #dfe4ea", background: last ? (on ? `rgba(216,55,43,${0.1 + glow * 0.22})` : "transparent") : f >= B2 + 34 ? "rgba(63,191,107,0.16)" : "transparent", margin: "0 -36px", padding: "0 36px", opacity: !last && on ? 0.45 : 1 }}>
+                  <div style={{ width: 150, fontSize: 36, fontWeight: 700, color: last && on ? RED : K.ink }}>{r}</div>
+                  <div style={{ flex: 1, fontSize: 32, fontWeight: 700, color: "#2f9e6a", opacity: !last ? inn(f, B2 + 34, 6) : 0 }}>{i === 1 ? "基礎：ここは取れている" : ""}</div>
                   {!last && f >= at && <div style={{ width: 62, height: 62, border: `7px solid ${RED}`, borderRadius: "50%", transform: `scale(${pop(f, at, 9)})` }} />}
-                  {last && f >= B2 + 34 && <div style={{ fontSize: 60, fontWeight: 700, color: RED, transform: `scale(${pop(f, B2 + 34 + (i - 4) * 5, 9)})` }}>白紙…？</div>}
+                  {last && on && <div style={{ fontSize: 60, fontWeight: 700, color: RED, transform: `scale(${pop(f, B2b + 4 + (i - 4) * 5, 9)})` }}>白紙…？</div>}
                 </div>
               );
             })}
           </div>
-          <div style={{ position: "absolute", left: 0, right: 0, top: 1380, textAlign: "center", fontFamily: G, fontWeight: 700, fontSize: 64, color: "#fff", opacity: inn(f, B2 + 44, 6), transform: `scale(${pop(f, B2 + 44, 10)})` }}>ここで<span style={{ color: RED }}>差がつく。</span></div>
+          <div style={{ position: "absolute", left: 0, right: 0, top: 1380, textAlign: "center", fontFamily: G, fontWeight: 700, fontSize: 68, color: "#fff", opacity: inn(f, B2b + 16, 6), transform: `scale(${pop(f, B2b + 16, 10)})` }}>合否は、<span style={{ color: RED }}>ここで決まる。</span></div>
         </AbsoluteFill>
       )}
       {f >= B3 && (
@@ -472,7 +477,8 @@ function Opening({ sp }: { sp: Spec }) {
       <Sx at={38} src="hit" volume={0.55} />
       <Sx at={B2} src="whoosh" volume={0.4} />
       {[0, 1, 2, 3].map((i) => <Sx key={i} at={B2 + 12 + i * 4} src="pop" volume={0.3} />)}
-      <Sx at={B2 + 34} src="hit" volume={0.4} />
+      <Sx at={B2 + 34} src="chime" volume={0.35} />
+      <Sx at={B2b} src="hit" volume={0.45} />
       <Sx at={B3 - 26} src="riser" volume={0.5} />
       <Sx at={B3} src="hit" volume={0.6} />
     </AbsoluteFill>
@@ -482,7 +488,7 @@ function Opening({ sp }: { sp: Spec }) {
 // ------------------------------------------------------------ ending: boss down → key message → the big book on Amazon
 function Ending({ sp }: { sp: Spec }) {
   const f = useCurrentFrame();
-  const E2 = s(1.9), E3 = s(4.6);
+  const E2 = s(1.9), E3 = s(5.4);
   const conf = Array.from({ length: 46 }, (_, i) => ({ x: (i * 197) % 1080, d: (i * 7) % 30, c: [YEL, K.orange, "#3fbf6b", "#fff", "#6aa8ff"][i % 5], r: (i * 53) % 360, w: 16 + (i % 4) * 8 }));
   const bookP = pop(f, E3 + 2, 9);
   return (
@@ -497,10 +503,11 @@ function Ending({ sp }: { sp: Spec }) {
       )}
       {f >= E2 && f < E3 && (
         <AbsoluteFill>
-          <div style={{ position: "absolute", left: 40, right: 40, top: 330, textAlign: "center", fontFamily: G, fontWeight: 700, color: "#fff" }}>
-            <div style={{ fontSize: 70, opacity: inn(f, E2, 6) }}>入試まで、あと1か月。</div>
-            <div style={{ fontSize: 92, lineHeight: 1.35, marginTop: 70, transform: `scale(${0.8 + 0.2 * pop(f, E2 + 16, 9)})`, opacity: inn(f, E2 + 16, 5) }}>合否を分ける<br /><Y>最後の2つの大問</Y>は、</div>
-            <div style={{ fontSize: 88, lineHeight: 1.3, marginTop: 50, color: YEL, whiteSpace: "nowrap", transform: `scale(${pop(f, E2 + 42, 8)}) rotate(-2deg)` }}>最初の一手で、取れる。</div>
+          <div style={{ position: "absolute", left: 40, right: 40, top: 300, textAlign: "center", fontFamily: G, fontWeight: 700, color: "#fff" }}>
+            <div style={{ display: "inline-block", fontSize: 54, background: RED, padding: "8px 36px", borderRadius: 60, opacity: inn(f, E2, 6) }}>最後の1か月の作戦</div>
+            <div style={{ fontSize: 86, lineHeight: 1.3, marginTop: 70, opacity: inn(f, E2 + 12, 5), transform: `scale(${0.8 + 0.2 * pop(f, E2 + 12, 9)})` }}>基礎は、<span style={{ color: "#6fd08c" }}>もう広げない。</span></div>
+            <div style={{ fontSize: 92, lineHeight: 1.3, marginTop: 50, opacity: inn(f, E2 + 38, 5), transform: `scale(${0.8 + 0.2 * pop(f, E2 + 38, 9)})` }}><Y>最後の2つの大問</Y>に<br />集中する。</div>
+            <div style={{ fontSize: 84, lineHeight: 1.3, marginTop: 60, color: YEL, whiteSpace: "nowrap", transform: `scale(${pop(f, E2 + 68, 8)}) rotate(-2deg)` }}>最初の一手で、取れる。</div>
           </div>
         </AbsoluteFill>
       )}
@@ -508,10 +515,10 @@ function Ending({ sp }: { sp: Spec }) {
         <AbsoluteFill>
           <AbsoluteFill style={{ background: `repeating-conic-gradient(from ${f * 0.5}deg at 50% 41%, rgba(243,207,91,0.16) 0deg 10deg, transparent 10deg 20deg)` }} />
           <AbsoluteFill style={{ background: `radial-gradient(circle at 50% 41%, transparent 30%, ${K.night} 78%)` }} />
-          <div style={{ position: "absolute", left: 0, right: 0, top: 150, textAlign: "center", fontFamily: G, fontWeight: 700, fontSize: 60, color: "#fff", opacity: inn(f, E3 + 10, 8) }}>直前1か月の、<Y>最後の一冊。</Y></div>
+          <div style={{ position: "absolute", left: 0, right: 0, top: 150, textAlign: "center", fontFamily: G, fontWeight: 700, fontSize: 60, color: "#fff", opacity: inn(f, E3 + 10, 8) }}>最後の2つの大問、<Y>この一冊で。</Y></div>
           <div style={{ position: "absolute", left: 200, top: 270, transform: `scale(${0.2 + 0.8 * bookP}) rotate(${(1 - bookP) * -14}deg)` }}>
             <Cover w={680} style={{ boxShadow: "0 50px 110px rgba(0,0,0,0.7), 0 0 0 3px rgba(255,255,255,0.14)" }} />
-            <div style={{ position: "absolute", left: 540, top: 410, width: 210, height: 210, borderRadius: "50%", background: RED, border: "8px solid #fff", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", fontFamily: G, fontWeight: 700, color: "#fff", transform: `rotate(10deg) scale(${pop(f, E3 + 20, 8)})`, boxShadow: "0 14px 30px rgba(0,0,0,0.5)" }}>
+            <div style={{ position: "absolute", left: 566, top: 372, width: 200, height: 200, borderRadius: "50%", background: RED, border: "8px solid #fff", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", fontFamily: G, fontWeight: 700, color: "#fff", transform: `rotate(10deg) scale(${pop(f, E3 + 20, 8)})`, boxShadow: "0 14px 30px rgba(0,0,0,0.5)" }}>
               <div style={{ fontSize: 34 }}>シリーズ</div>
               <div style={{ fontSize: 66, lineHeight: 1.05 }}>第1巻</div>
             </div>
@@ -526,7 +533,8 @@ function Ending({ sp }: { sp: Spec }) {
       <Sx at={0} src="hit" volume={0.6} />
       <Sx at={4} src="chime" volume={0.5} />
       <Sx at={E2} src="whoosh" volume={0.4} />
-      <Sx at={E2 + 42} src="hit" volume={0.5} />
+      <Sx at={E2 + 38} src="pop" volume={0.5} />
+      <Sx at={E2 + 68} src="hit" volume={0.5} />
       <Sx at={E3 - 20} src="riser" volume={0.45} />
       <Sx at={E3 + 2} src="hit" volume={0.5} />
       <Sx at={E3 + 30} src="chime" volume={0.55} />
@@ -564,7 +572,7 @@ export function PaperShort({ k }: PaperProps) {
         </AbsoluteFill>
       </Sequence>
       <Sequence from={open + mid}><Ending sp={sp} /></Sequence>
-      <Audio src={staticFile("last15/music_boss.wav")} volume={(fr: number) => 0.4 * interpolate(fr, [0, 10], [0, 1], clamp) * interpolate(fr, [total - 40, total], [1, 0.55], clamp)} />
+      <Audio src={staticFile(`last15/chip_${k}.wav`)} volume={(fr: number) => 0.5 * interpolate(fr, [0, 6], [0, 1], clamp) * (fr >= open && fr < open + mid ? 0.72 : 1)} />
     </AbsoluteFill>
   );
 }
