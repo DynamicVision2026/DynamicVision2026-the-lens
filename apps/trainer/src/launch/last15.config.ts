@@ -54,7 +54,7 @@ export const LAST15 = {
     { title: '平面図形の比と面積', youtube: 'https://youtu.be/WCFDKelWFhI' },
     { title: '規則性', youtube: 'https://youtu.be/7DZSM3yZQOs' },
     { title: '整数', youtube: 'https://youtu.be/aiUWKiabDh4' },
-    { title: '場合の数', youtube: '' },
+    { title: '場合の数', youtube: 'https://youtu.be/yFm5YtNZvN4' },
     { title: '新しいルール', youtube: '' },
     { title: '速さ', youtube: '' },
     { title: '特殊算', youtube: '' },
