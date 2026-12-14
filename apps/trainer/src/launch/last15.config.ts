@@ -52,7 +52,7 @@ export const LAST15 = {
   chapters: [
     { title: '動く点と面積の変化', youtube: 'https://youtu.be/n-4_5sD5Qyc' },
     { title: '平面図形の比と面積', youtube: 'https://youtu.be/WCFDKelWFhI' },
-    { title: '規則性', youtube: '' },
+    { title: '規則性', youtube: 'https://youtu.be/7DZSM3yZQOs' },
     { title: '整数', youtube: '' },
     { title: '場合の数', youtube: '' },
     { title: '新しいルール', youtube: '' },
