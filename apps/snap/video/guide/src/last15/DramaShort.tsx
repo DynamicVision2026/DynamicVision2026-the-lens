@@ -70,7 +70,7 @@ function Bubbles() {
         return (
           <div key={q.id} style={{ display: "flex", flexDirection: mom ? "row-reverse" : "row", alignItems: "flex-end", gap: 16, opacity: old ? 0.55 : 1, transform: `translateY(${(1 - p) * 40}px)` }}>
             <div style={{ width: 76, height: 76, borderRadius: "50%", background: mom ? K.orange : K.blue, color: "#fff", display: "grid", placeItems: "center", fontFamily: G, fontWeight: 700, fontSize: 34, flex: "none" }}>{mom ? "母" : "子"}</div>
-            <div style={{ maxWidth: 720, background: mom ? "#fff" : "#dcecf8", color: K.ink, fontFamily: G, fontWeight: 700, fontSize: 44, lineHeight: 1.4, padding: "18px 28px", borderRadius: 26, borderBottomRightRadius: mom ? 6 : 26, borderBottomLeftRadius: mom ? 26 : 6, boxShadow: "0 10px 30px rgba(0,0,0,0.35)" }}>{q.text}</div>
+            <div style={{ maxWidth: 800, background: mom ? "#fff" : "#dcecf8", color: K.ink, fontFamily: G, fontWeight: 700, fontSize: 42, lineHeight: 1.4, padding: "18px 28px", borderRadius: 26, borderBottomRightRadius: mom ? 6 : 26, borderBottomLeftRadius: mom ? 26 : 6, boxShadow: "0 10px 30px rgba(0,0,0,0.35)" }}>{q.text}</div>
           </div>
         );
       })}
