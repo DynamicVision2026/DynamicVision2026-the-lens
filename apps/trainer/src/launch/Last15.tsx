@@ -3,7 +3,7 @@
 import { useState, type CSSProperties, type FormEvent } from 'react';
 import { rememberedSrc, track } from './analytics';
 import { Footer, PAGE_VARS } from './Landing';
-import { L15, LAST15, READER_GRADES, anyLast15Video, last15Unlocked, rememberLast15Unlock, youtubeId, type Last15Book } from './last15.config';
+import { L15, LAST15, READER_GRADES, allLast15Videos, last15Unlocked, rememberLast15Unlock, youtubeId, type Last15Book } from './last15.config';
 
 /** The book's cover: the image once added, else a typographic cover in the series' colours. */
 function Cover({ book, n }: { book: Last15Book; n: number }) {
@@ -127,6 +127,7 @@ export function Last15Page({ send = sendReader }: { send?: typeof sendReader }) 
           <section className="lp2-wrap lp2-section">
             <form className="lp2-card big l15-form" onSubmit={submit} noValidate>
               <h2>{L15.formTitle}</h2>
+              <p>{L15.readersBody}</p>
               <label>
                 <span>{L15.emailLabel}</span>
                 <input type="email" name="email" autoComplete="email" inputMode="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -157,7 +158,7 @@ export function Last15Page({ send = sendReader }: { send?: typeof sendReader }) 
 
         <section className="lp2-wrap lp2-section" id="chapters">
           <h2>{L15.chaptersTitle}</h2>
-          {!anyLast15Video() && <p className="note">{L15.pendingNote}</p>}
+          {!allLast15Videos() && <p className="note">{L15.pendingNote}</p>}
           <ol className={`l15-chapters${unlocked ? '' : ' locked'}`}>
             {LAST15.chapters.map((c, i) => {
               const id = youtubeId(c.youtube);

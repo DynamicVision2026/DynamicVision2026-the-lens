@@ -35,7 +35,7 @@ export const LAST15 = {
       title: '中学受験算数 最後の15分、最初の一手。',
       subtitle: '合否を分ける最後の2つの大問を、白紙にしない48題',
       amazonUrl: 'https://www.amazon.co.jp/dp/B0HVXF418Z',
-      price: null,
+      price: 2580,
       cover: '/books/last15-1.jpg',
     },
     {
@@ -44,7 +44,7 @@ export const LAST15 = {
       title: '中学受験算数 実践100題 黄金の下書きトレーニング帳',
       subtitle: '本番と同じ「順不同」で、最初の一手を体にしみこませる',
       amazonUrl: 'https://www.amazon.co.jp/dp/B0HVXWBMC3',
-      price: 1500,
+      price: 1650,
       cover: '/books/last15-2.jpg',
     },
   ] as Last15Book[],
@@ -77,6 +77,8 @@ export function youtubeId(v: string): string | null {
 }
 
 export const anyLast15Video = () => LAST15.chapters.some((c) => youtubeId(c.youtube));
+export const allLast15Videos = () => LAST15.chapters.every((c) => youtubeId(c.youtube));
+
 
 const UNLOCK_KEY = 'lens.v1.last15';
 let unlockedMemory = false;
@@ -112,7 +114,7 @@ export const L15 = {
   soon: '近日発売',
   price: (yen: number) => `¥${yen.toLocaleString('ja-JP')}（税込）`,
   readersTitle: '本をお持ちの方へ',
-  readersBody: '各章の解説動画（全12章）は、このサイトでご覧いただけます。メールアドレスを登録するだけで、すべての動画がひらきます（無料）。',
+  readersBody: '各章の解説動画（全12章）は、このサイトでご覧いただけます。メールアドレスを登録すると、公開済みの章からご覧いただけます（無料）。',
   readersCta: '12章の動画授業をひらく',
   nav: '最後の15分',
   heroNews: 'NEW　『最後の15分、最初の一手。』の読者の方へ：12章の動画授業はこちら',
@@ -131,8 +133,8 @@ export const L15 = {
   tooMany: '短い時間に何度も送信されました。しばらくしてから、もう一度お試しください。',
   chaptersTitle: '各章の動画',
   chapter: (n: number) => `第${n}章`,
-  pending: '準備中',
-  pendingNote: '動画は順に公開します。公開した章から、このページでご覧いただけます。',
+  pending: '順次公開',
+  pendingNote: '第2章は12月18日に公開します。その後は毎週2章ずつ公開し、1月25日までに全12章がそろいます。',
   play: '再生する',
   booksTitle: 'シリーズの本',
   back: 'トップへ',
