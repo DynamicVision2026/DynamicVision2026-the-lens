@@ -111,7 +111,7 @@ function Body() {
           {["動く点と面積の変化", "平面図形の比と面積", "規則性", "整数", "場合の数", "新しいルール", "速さ", "特殊算", "割合と比", "立体", "水そう", "立体の切断と体積"].map((t, i) => {
             const on = f >= c.p04.from + s(0.8) + i * 7;
             return (
-              <div key={i} style={{ background: on ? "#fff" : "rgba(255,255,255,0.08)", color: on ? K.ink : "transparent", borderRadius: 14, padding: "14px 22px", fontFamily: G, fontWeight: 700, fontSize: 38, transform: `scale(${on ? 0.94 + 0.06 * pop(f, c.p04.from + s(0.8) + i * 7) : 0.94})` }}>
+              <div key={i} style={{ background: on ? "#fff" : "rgba(255,255,255,0.08)", color: on ? K.ink : "transparent", borderRadius: 14, padding: "14px 22px", fontFamily: G, fontWeight: 700, fontSize: 34, whiteSpace: "nowrap", transform: `scale(${on ? 0.94 + 0.06 * pop(f, c.p04.from + s(0.8) + i * 7) : 0.94})` }}>
                 <span style={{ color: on ? K.orange : "transparent", fontSize: 28, marginRight: 12 }}>第{i + 1}章</span>{t}
               </div>
             );
