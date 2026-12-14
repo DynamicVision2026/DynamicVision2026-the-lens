@@ -7,8 +7,8 @@ import { Cover, G, HANDF, clamp, inn, pop, s, useBookFonts } from "./kit";
  * solves each one the same way: box the terms → count them → 個数×個数. The repetition is the hook.
  * The book only appears in the last seconds, laid on the paper (第3章 規則性: 「まず個数を数える」).
  */
-const PEN = "#2337a8";
-const INK = "#33363b";
+export const PEN = "#2337a8";
+export const INK = "#33363b";
 const DIG = 44, OP = 60, FS = 72; // printed cell widths / font size
 const X0 = 110;
 
@@ -35,7 +35,7 @@ function sched(r: Row) {
 const END_RULE = s(18.9), BOOK = s(22.2);
 export const TRICK_FRAMES = s(28);
 
-type Stroke = { a: number; b: number; pts: [number, number][]; wiggle?: boolean };
+export type Stroke = { a: number; b: number; pts: [number, number][]; wiggle?: boolean };
 const STROKES: Stroke[] = ROWS.flatMap((r) => {
   const q = sched(r), w = termsW(r);
   const bx0 = X0 - 14, bx1 = X0 + w + 14, by0 = r.y - 6, by1 = r.y + FS + 16;
@@ -59,7 +59,7 @@ function along(pts: [number, number][], p: number): [number, number] {
   return pts[pts.length - 1];
 }
 const ease = (t: number) => t * t * (3 - 2 * t);
-function penAt(f: number): { x: number; y: number; down: boolean } {
+export function penFrom(STROKES: Stroke[], f: number): { x: number; y: number; down: boolean } {
   const rest: [number, number] = [930, 1180];
   for (let i = 0; i < STROKES.length; i++) {
     const st = STROKES[i];
@@ -80,7 +80,7 @@ function penAt(f: number): { x: number; y: number; down: boolean } {
   return { x: e[0] + (1180 - e[0]) * t, y: e[1] + (1300 - e[1]) * t, down: false };
 }
 
-function Pen({ x, y, down }: { x: number; y: number; down: boolean }) {
+export function Pen({ x, y, down }: { x: number; y: number; down: boolean }) {
   const lift = down ? 0 : 10;
   return (
     <g>
@@ -97,7 +97,7 @@ function Pen({ x, y, down }: { x: number; y: number; down: boolean }) {
   );
 }
 
-function Written({ text, at, to, x, y, size }: { text: string; at: number; to: number; x: number; y: number; size: number }) {
+export function Written({ text, at, to, x, y, size }: { text: string; at: number; to: number; x: number; y: number; size: number }) {
   const f = useCurrentFrame();
   if (f < at) return null;
   const p = interpolate(f, [at, to], [0, 100], clamp);
@@ -106,7 +106,7 @@ function Written({ text, at, to, x, y, size }: { text: string; at: number; to: n
 
 function Paper() {
   const f = useCurrentFrame();
-  const pen = penAt(f);
+  const pen = penFrom(STROKES, f);
   const shake = { x: Math.sin(f / 23) * 3 + Math.sin(f / 7.3) * 1.2, y: Math.cos(f / 19) * 3, r: Math.sin(f / 41) * 0.25 };
   const bookP = pop(f, BOOK, 15);
   return (
