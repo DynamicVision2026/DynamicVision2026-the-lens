@@ -3,6 +3,7 @@
 // The 視点レンズ course page moved to /lens. Japanese only (the books are Japanese).
 import { LAUNCH } from '../launch.config';
 import { Logo, PAGE_VARS, useLandingFont } from './Landing';
+import { LAST15, youtubeId } from './last15.config';
 import { Shelf } from './Shelf';
 
 export const HOME = {
@@ -13,8 +14,17 @@ export const HOME = {
   h1: ['迷う時間を削る。', 'その分を、見直しと次の1問へ。'] as const,
   sub: 'Webで学ぶ講座「視点レンズ」と、Amazonで買える紙の本。問題を見たとき、どこから手をつけるか——その「最初の一手」を選ぶ力を育てます。',
   honesty: '点数は約束しません。時間は、測ってお見せします。',
+  toVideos: '▶ 12章の動画授業を見る（無料）',
   toShelf: '本をお持ちの方',
   toCourse: '講座「視点レンズ」を見る',
+  videos: {
+    badge: '無料・ダウンロード不要・メール登録だけ',
+    title: '『最後の15分、最初の一手。』12章の動画授業',
+    lead: '本の各章を、動画で解説します。本を開いて、同じ問題を見ながらどうぞ。スマホでもパソコンでも、メールアドレスを登録するだけですぐに見られます。',
+    status: (n: number, total: number) => (n >= total ? `全${total}章 公開中` : n === 0 ? `全${total}章 順次公開` : `公開中：第1章〜第${n}章／全${total}章`),
+    cta: '動画授業を見る（無料）',
+    thumbAlt: '第1章の動画',
+  },
   company: {
     title: '運営会社',
     rows: [
@@ -71,7 +81,10 @@ export function Home() {
           </h1>
           <p className="sub">{HOME.sub}</p>
           <div className="lp2-ctas">
-            <a className="lp2-btn solid" href="#shelf">
+            <a className="lp2-btn solid hm-video-btn" href="/15">
+              {HOME.toVideos}
+            </a>
+            <a className="lp2-btn outline" href="#shelf">
               {HOME.toShelf}
             </a>
             <a className="lp2-btn outline" href="/lens">
@@ -80,6 +93,8 @@ export function Home() {
           </div>
           <p className="note">{HOME.honesty}</p>
         </section>
+
+        <VideoBanner />
 
         <Shelf />
 
@@ -138,6 +153,41 @@ export function Home() {
         </div>
       </footer>
     </div>
+  );
+}
+
+/** Released chapters in a row from 第1章 (the page releases them in order). */
+function releasedRun(): number {
+  let n = 0;
+  while (n < LAST15.chapters.length && youtubeId(LAST15.chapters[n]!.youtube)) n += 1;
+  return n;
+}
+
+/** Dec 14 (Brian): make the free video lessons impossible to miss — a band right under the hero. */
+export function VideoBanner() {
+  const total = LAST15.chapters.length;
+  const first = youtubeId(LAST15.chapters[0]?.youtube ?? '');
+  const v = HOME.videos;
+  return (
+    <section className="hm-videos" id="videos">
+      <div className="lp2-wrap">
+        <a className="hm-thumb" href="/15" aria-label={v.cta}>
+          {first ? <img src={`https://i.ytimg.com/vi/${first}/hqdefault.jpg`} alt={v.thumbAlt} width={480} height={360} loading="lazy" /> : null}
+          <span className="play" aria-hidden="true">
+            ▶
+          </span>
+        </a>
+        <div className="text">
+          <span className="badge">{v.badge}</span>
+          <h2>{v.title}</h2>
+          <p>{v.lead}</p>
+          <p className="status">{v.status(releasedRun(), total)}</p>
+          <a className="hm-video-cta" href="/15">
+            ▶ {v.cta}
+          </a>
+        </div>
+      </div>
+    </section>
   );
 }
 

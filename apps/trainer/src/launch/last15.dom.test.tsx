@@ -3,7 +3,7 @@ import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Home } from './Home';
+import { HOME, Home } from './Home';
 import { Landing } from './Landing';
 import { Last15Page, sendReader } from './Last15';
 import { OTHER_BOOKS, SHELF, Shelf } from './Shelf';
@@ -37,6 +37,17 @@ describe('最後の15分 series (Dec 12)', () => {
     expect(html).not.toContain('<form');
     const ids = [...html.matchAll(/class="sh-card[^"]*" href="[^"]*" data-card="([^"]+)"/g)].map((m) => m[1]);
     expect(ids).toEqual(['last15-1', 'last15-2', 'lens-app', 'lens-book-chugaku-1', 'lens-book-koukou-1', 'lens-book-daigaku-1', 'wariai-100']);
+  });
+
+  it('the video lessons are obvious: hero button and a band under the hero, both to /15, with the released count', () => {
+    const html = renderToStaticMarkup(<Home />);
+    expect(html).toContain(`href="/15">${HOME.toVideos}`);
+    expect(html.indexOf('id="videos"')).toBeGreaterThan(html.indexOf('hm-hero'));
+    expect(html.indexOf('id="videos"')).toBeLessThan(html.indexOf('id="shelf"'));
+    expect(html).toContain(HOME.videos.badge);
+    expect(html).toContain('公開中：第1章〜第2章／全12章');
+    expect(HOME.videos.status(12, 12)).toBe('全12章 公開中');
+    expect(HOME.videos.status(0, 12)).toBe('全12章 順次公開');
   });
 
   it('the course page (/lens) no longer repeats the shelf', () => {

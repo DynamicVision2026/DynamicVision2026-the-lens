@@ -2824,3 +2824,108 @@ html[data-theme='course'] body {
   flex-wrap: wrap;
   gap: 12px;
 }
+
+/* Dec 14: the free video lessons, impossible to miss (hero button + band under the hero). */
+.hm-hero .hm-video-btn {
+  font-size: 17px;
+  font-weight: 900;
+}
+.hm-videos {
+  margin-top: 28px;
+  background: var(--l-navy);
+  color: var(--l-card);
+}
+.hm-videos .lp2-wrap {
+  padding-top: 36px;
+  padding-bottom: 36px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 32px;
+  align-items: center;
+}
+.hm-thumb {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  border-radius: 16px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--l-card) 12%, var(--l-navy));
+}
+.hm-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.hm-thumb .play {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  background: var(--l-accent);
+  color: var(--l-navy);
+  box-shadow: 0 10px 30px -8px color-mix(in srgb, var(--l-navy) 80%, transparent);
+  transition: transform 0.15s ease;
+}
+.hm-thumb:hover .play {
+  transform: scale(1.08);
+}
+.hm-videos .text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+.hm-videos .badge {
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--l-navy);
+  background: var(--l-accent);
+  border-radius: 999px;
+  padding: 4px 12px;
+}
+.hm-videos h2 {
+  font-size: clamp(22px, 3.2vw, 32px);
+  line-height: 1.4;
+  font-weight: 900;
+}
+.hm-videos p {
+  color: var(--l-on-navy);
+  line-height: 1.8;
+}
+.hm-videos .status {
+  font-weight: 900;
+  color: var(--l-card);
+}
+.hm-video-cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 52px;
+  padding: 12px 28px;
+  border-radius: 999px;
+  background: var(--l-accent);
+  color: var(--l-navy);
+  font-size: 18px;
+  font-weight: 900;
+  text-decoration: none;
+}
+@media (max-width: 700px) {
+  .hm-videos .lp2-wrap {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .hm-video-cta,
+  .hm-hero .lp2-ctas .lp2-btn {
+    align-self: stretch;
+    width: 100%;
+    box-sizing: border-box;
+    justify-content: center;
+    text-align: center;
+  }
+}
