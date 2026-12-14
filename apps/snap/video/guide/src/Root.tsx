@@ -11,6 +11,7 @@ import { TEST_A_FRAMES, TEST_B_FRAMES, TestA, TestB } from "./lens/TestVideos";
 import { ZanyShort, zanyFrames, type ZanyProps } from "./lens/ZanyShort";
 import { MapZany, mapZanyFrames, type MapZanyProps } from "./lens/MapZany";
 import { AD_FRAMES, Ad } from "./last15/Ad";
+import { PARENT_FRAMES, ParentShort } from "./last15/ParentShort";
 import { L15Short, l15ShortFrames, type L15ShortProps } from "./last15/Shorts";
 
 export function Root() {
@@ -28,6 +29,7 @@ export function Root() {
       <Composition id="MapZany" component={MapZany} defaultProps={{ level: "e" } as MapZanyProps} calculateMetadata={({ props }: { props: MapZanyProps }) => ({ durationInFrames: mapZanyFrames(props) })} durationInFrames={mapZanyFrames({ level: "e" })} fps={30} width={1080} height={1920} />
       <Composition id="LensZany" component={ZanyShort} defaultProps={{ stage: "ca" } as ZanyProps} calculateMetadata={({ props }: { props: ZanyProps }) => ({ durationInFrames: zanyFrames(props) })} durationInFrames={zanyFrames({ stage: "ca" })} fps={30} width={1080} height={1920} />
       <Composition id="LensShort" component={LensShort} defaultProps={{ stage: "ca" } as LensShortProps} calculateMetadata={({ props }: { props: LensShortProps }) => ({ durationInFrames: lensShortFrames(props) })} durationInFrames={lensShortFrames({ stage: "ca" })} fps={30} width={1080} height={1920} />
+      <Composition id="Last15Parent" component={ParentShort} durationInFrames={PARENT_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="Last15Ad" component={Ad} durationInFrames={AD_FRAMES} fps={30} width={1920} height={1080} />
       <Composition id="Last15Short" component={L15Short} defaultProps={{ k: "zero" } as L15ShortProps} calculateMetadata={({ props }: { props: L15ShortProps }) => ({ durationInFrames: l15ShortFrames(props) })} durationInFrames={l15ShortFrames({ k: "zero" })} fps={30} width={1080} height={1920} />
     </>
