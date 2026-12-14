@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { AbsoluteFill, Audio, Img, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
-import { Cover, G, HANDF, clamp, inn, pop, s, useBookFonts } from "./kit";
+import { Chip, Cover, G, HANDF, K, SearchPill, clamp, inn, pop, s, useBookFonts } from "./kit";
 import { INK, PEN, Pen, Written, penFrom, type Stroke } from "./TrickShort";
 
 /**
@@ -17,7 +17,9 @@ import { INK, PEN, Pen, Written, penFrom, type Stroke } from "./TrickShort";
 export type PaperProps = { k: "stairs" | "clock" | "cut" };
 const RED = "#d8372b";
 const YEL = "#f3cf5b";
-const HOOK = 3.4; // seconds
+const HOOK = 3.4; // seconds (inside the paper part)
+const OPEN = 7.2; // opening: countdown → the last two 大問 decide → the boss appears
+const END = 10; // ending: boss down → key message → the big book
 type W = { text: string; x: number; y: number; size: number; a: number; b: number; w: number; maru?: boolean };
 type Box = { x: number; y: number; w: number; h: number; a: number; b: number };
 type Arc = { p: [number, number, number, number, number, number]; a: number; b: number }; // x1,y1, cx,cy, x2,y2
@@ -43,6 +45,8 @@ type Spec = {
   bookAt: [number, number, number]; // x, y, width
   end: number;
   sub: string;
+  n: number; // 大問 number = the boss
+  slow: string; // the slow attack that misses
 };
 
 // ------------------------------------------------------------ 第5章 例題3：階段
@@ -92,7 +96,7 @@ const STAIRS: Spec = {
     [13.8, <>こわれた段には <Y>0</Y> を書く</>, 78],
   ],
   maru: 19.0, book: 21.8, bookAt: [868, 560, 146], end: 28,
-  sub: "第5章「場合の数」より",
+  sub: "第5章「場合の数」より", n: 5, slow: "ぜんぶ書き出す",
 };
 
 // ------------------------------------------------------------ 第8章 例題3：時計
@@ -146,7 +150,7 @@ const CLOCK: Spec = {
     [14.4, <>一直線も、<Y>同じ式</Y></>, 84],
   ],
   maru: 18.7, book: 21.5, bookAt: [158, 150, 184], end: 27.8,
-  sub: "第8章「特殊算」より",
+  sub: "第8章「特殊算」より", n: 5, slow: "5.5でわり算",
 };
 
 // ------------------------------------------------------------ 第12章 例題1：ななめに切った四角柱
@@ -224,11 +228,12 @@ const CUT: Spec = {
     [11.0, <>体積 ＝ <Y>底面積×平均の高さ</Y></>, 70],
   ],
   maru: 16.8, book: 19.6, bookAt: [176, 236, 190], end: 25.9,
-  sub: "第12章「立体の切断と体積」より",
+  sub: "第12章「立体の切断と体積」より", n: 6, slow: "分けて計算",
 };
 
 const SPECS: Record<PaperProps["k"], Spec> = { stairs: STAIRS, clock: CLOCK, cut: CUT };
-export const paperFrames = ({ k }: PaperProps) => s(SPECS[k].end);
+const midLen = (sp: Spec) => sp.maru + 3.0; // the paper part ends 3 s after the red circles start
+export const paperFrames = ({ k }: PaperProps) => s(OPEN) + s(midLen(SPECS[k])) + s(END);
 
 const arcPts = ([x1, y1, cx, cy, x2, y2]: Arc["p"]) => Array.from({ length: 9 }, (_, i) => {
   const t = i / 8;
@@ -265,12 +270,12 @@ function Paper({ sp }: { sp: Spec }) {
   const f = useCurrentFrame();
   const pen = penFrom(strokesOf(sp), f);
   const shake = { x: Math.sin(f / 23) * 3 + Math.sin(f / 7.3) * 1.2, y: Math.cos(f / 19) * 3, r: Math.sin(f / 41) * 0.25 };
-  const MARU = s(sp.maru), BOOK = s(sp.book);
-  const bookP = pop(f, BOOK, 15);
+  const MARU = s(sp.maru);
   const circled = sp.writes.filter((q) => q.maru);
+  const hit = circled.some((q) => f >= q.b && f < q.b + 7) ? Math.sin(f * 2.6) * 9 : 0;
   return (
     <div style={{ position: "absolute", left: 0, top: 420, width: 1080, height: 1080, overflow: "hidden", background: "#b9bcc2" }}>
-      <div style={{ position: "absolute", inset: 0, transform: `translate(${shake.x}px, ${shake.y}px) rotate(${-1.8 + shake.r}deg) scale(1.08)` }}>
+      <div style={{ position: "absolute", inset: 0, transform: `translate(${shake.x + hit}px, ${shake.y}px) rotate(${-1.8 + shake.r}deg) scale(1.08)` }}>
         <Img src={staticFile("last15/paper.jpg")} style={{ position: "absolute", left: -160, top: -160, width: 1400, height: 1400 }} />
         {sp.printed}
         {sp.extra?.(f)}
@@ -298,11 +303,19 @@ function Paper({ sp }: { sp: Spec }) {
           })}
         </svg>
         <Memo lines={sp.memo} />
-        {f >= BOOK && (
-          <div style={{ position: "absolute", left: sp.bookAt[0], top: sp.bookAt[1], transform: `translate(${(1 - bookP) * 420}px, ${(1 - bookP) * -260}px) rotate(${5 + (1 - bookP) * 14}deg)` }}>
-            <Cover w={sp.bookAt[2]} style={{ boxShadow: "-12px 18px 34px rgba(0,0,0,0.45)" }} />
-          </div>
-        )}
+        {circled.map((q, i) => {
+          const d = f - q.b;
+          if (d < 0 || d > 16) return null;
+          const sc = interpolate(d, [0, 5, 16], [0.3, 1.25, 1], clamp);
+          return (
+            <div key={i} style={{ position: "absolute", left: q.x + q.w + 16, top: q.y - 58, transform: `scale(${sc}) rotate(-10deg)`, opacity: interpolate(d, [10, 16], [1, 0], clamp) }}>
+              <svg width={170} height={130} viewBox="-85 -65 170 130">
+                <polygon points={Array.from({ length: 20 }, (_, j) => { const r = j % 2 ? 36 : 64; const t = (j * Math.PI) / 10; return `${(Math.cos(t) * r * 1.3).toFixed(1)},${(Math.sin(t) * r).toFixed(1)}`; }).join(" ")} fill={YEL} stroke={RED} strokeWidth={5} />
+                <text x={0} y={13} textAnchor="middle" fontFamily={G} fontWeight={700} fontSize={38} fill={RED}>HIT!</text>
+              </svg>
+            </div>
+          );
+        })}
         <svg style={{ position: "absolute", left: 0, top: 0, overflow: "visible", opacity: inn(f, s(HOOK + 0.2), 8) }} width={1080} height={1080}>
           <Pen {...pen} />
         </svg>
@@ -317,44 +330,241 @@ function TopText({ sp }: { sp: Spec }) {
   const all: [number, ReactNode, number][] = [
     [0, sp.hook, 84],
     ...sp.caps,
-    [sp.maru, <>最後の大問で、<br /><Y>点を落とさない。</Y></>, 82],
-    [sp.book, <>最後の大問は、<br /><Y>最初の一手で決まる。</Y></>, 80],
-    [sp.end + 1, null, 0],
+    [sp.maru, <>白紙のはずが、<Y>全問正解！</Y></>, 80],
+    [sp.end + 99, null, 0],
   ];
   const i = all.findIndex((c, j) => f >= s(c[0]) && f < s(all[j + 1]?.[0] ?? 1e9));
   if (i < 0 || !all[i][1]) return null;
   const p = pop(f, s(all[i][0]), 13);
   const jolt = i === 0 && f >= s(2.1) && f < s(2.1) + 8 ? Math.sin(f * 2.4) * 7 : 0; // the stamp lands
   return (
-    <div style={{ position: "absolute", left: 30, right: 30, top: 150, height: 240, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", fontFamily: HANDF, fontWeight: 600, fontSize: all[i][2], lineHeight: 1.25, color: "#fff", transform: `translateX(${jolt}px) scale(${0.8 + 0.2 * p})`, opacity: Math.min(1, p * 1.5) }}>
+    <div style={{ position: "absolute", left: 30, right: 30, top: 186, height: 214, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", fontFamily: HANDF, fontWeight: 600, fontSize: all[i][2], lineHeight: 1.25, color: "#fff", transform: `translateX(${jolt}px) scale(${0.8 + 0.2 * p})`, opacity: Math.min(1, p * 1.5) }}>
       <div style={{ whiteSpace: "nowrap" }}>{all[i][1]}</div>
     </div>
   );
 }
 
+// ------------------------------------------------------------ the boss: the last 大問 as a paper monster
+function Boss({ n, mood = "angry", size = 520 }: { n: number; mood?: "angry" | "hit" | "dead"; size?: number }) {
+  const eye = (cx: number) =>
+    mood === "dead" ? (
+      <g stroke={INK} strokeWidth={12} strokeLinecap="round"><line x1={cx - 26} y1={184} x2={cx + 26} y2={236} /><line x1={cx + 26} y1={184} x2={cx - 26} y2={236} /></g>
+    ) : mood === "hit" ? (
+      <path d={cx < 200 ? `M${cx - 30},186 L${cx + 24},210 L${cx - 30},234` : `M${cx + 30},186 L${cx - 24},210 L${cx + 30},234`} fill="none" stroke={INK} strokeWidth={12} strokeLinecap="round" strokeLinejoin="round" />
+    ) : (
+      <g>
+        <circle cx={cx} cy={212} r={34} fill="#fff" stroke={INK} strokeWidth={6} />
+        <circle cx={cx + (cx < 200 ? 8 : -8)} cy={218} r={15} fill={RED} />
+        <line x1={cx - 44} y1={cx < 200 ? 150 : 186} x2={cx + 44} y2={cx < 200 ? 186 : 150} stroke={INK} strokeWidth={14} strokeLinecap="round" />
+      </g>
+    );
+  return (
+    <svg width={size} height={size * 1.25} viewBox="0 0 400 500" style={{ overflow: "visible" }}>
+      <polygon points="20,10 320,10 380,70 380,490 20,490" fill="#fbfbfd" stroke={INK} strokeWidth={8} strokeLinejoin="round" />
+      <polygon points="320,10 320,70 380,70" fill="#d3d7de" stroke={INK} strokeWidth={8} strokeLinejoin="round" />
+      <rect x={48} y={40} width={176} height={60} rx={8} fill={INK} />
+      <text x={136} y={85} textAnchor="middle" fontFamily={G} fontWeight={700} fontSize={44} fill="#fff">大問 {n}</text>
+      {eye(128)}{eye(272)}
+      {mood === "dead" ? (
+        <path d="M130,340 Q200,300 270,340" fill="none" stroke={INK} strokeWidth={12} strokeLinecap="round" />
+      ) : (
+        <polygon points="96,310 130,350 164,310 198,350 232,310 266,350 304,310 304,372 96,372" fill={mood === "hit" ? "#fff" : RED} stroke={INK} strokeWidth={8} strokeLinejoin="round" />
+      )}
+      {[410, 440, 470].map((y, i) => <rect key={y} x={60} y={y - 6} width={[250, 280, 180][i]} height={12} rx={6} fill="#c3c8d0" />)}
+    </svg>
+  );
+}
+
+/** RPG message window with a typewriter line. */
+function MsgBox({ lines, y = 1528 }: { lines: [number, string][]; y?: number }) {
+  const f = useCurrentFrame();
+  const cur = [...lines].reverse().find((l) => f >= l[0]);
+  if (!cur) return null;
+  const n = Math.floor((f - cur[0]) * 1.4) + 1;
+  return (
+    <div style={{ position: "absolute", left: 50, right: 170, top: y, height: 104, background: "rgba(0,0,0,0.92)", border: "5px solid #fff", borderRadius: 14, boxShadow: "0 0 0 4px #000", display: "flex", alignItems: "center", padding: "0 30px", fontFamily: G, fontWeight: 700, fontSize: 40, color: "#fff", whiteSpace: "nowrap" }}>
+      {[...cur[1]].slice(0, n).join("")}
+      <span style={{ opacity: Math.floor(f / 8) % 2 ? 1 : 0, marginLeft: 8, color: YEL }}>▼</span>
+    </div>
+  );
+}
+
+/** Boss name + HP bar in the top bar; each answered 小問 takes a third. */
+function Hud({ sp }: { sp: Spec }) {
+  const f = useCurrentFrame();
+  const hits = sp.writes.filter((q) => q.maru).map((q) => q.b);
+  const hp = hits.reduce((v, at, i) => v - interpolate(f, [at, at + 10], [0, 1 / hits.length], clamp) * (i < hits.length ? 1 : 0), 1);
+  const justHit = hits.some((at) => f >= at && f < at + 9);
+  const mood = hp < 0.02 ? "dead" : justHit ? "hit" : "angry";
+  const col = hp > 0.6 ? "#3fbf6b" : hp > 0.3 ? YEL : RED;
+  return (
+    <div style={{ position: "absolute", left: 44, top: 96, display: "flex", alignItems: "center", gap: 18, transform: `translateX(${justHit ? Math.sin(f * 2.6) * 8 : 0}px)` }}>
+      <div style={{ transform: `rotate(${mood === "dead" ? 18 : -4}deg)` }}><Boss n={sp.n} mood={mood} size={74} /></div>
+      <div>
+        <div style={{ fontFamily: G, fontWeight: 700, fontSize: 30, color: "#fff" }}>ラスボス　大問{sp.n}　<span style={{ color: col }}>HP</span></div>
+        <div style={{ width: 640, height: 26, background: "#2a2f3a", border: "4px solid #fff", borderRadius: 14, marginTop: 6, overflow: "hidden" }}>
+          <div style={{ width: `${Math.max(0, hp) * 100}%`, height: "100%", background: col }} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const Sx = ({ at, src, volume = 0.5 }: { at: number; src: string; volume?: number }) => (
+  <Sequence from={Math.max(0, Math.round(at))} durationInFrames={70} layout="none"><Audio src={staticFile(`last15/sfx/${src}.wav`)} volume={volume} /></Sequence>
+);
+
+// ------------------------------------------------------------ opening: あと30日 → 最後の2つの大問 → ラスボス出現
+function Opening({ sp }: { sp: Spec }) {
+  const f = useCurrentFrame();
+  const B2 = s(2.3), B3 = s(4.7);
+  const day = Math.round(interpolate(f, [4, 38], [99, 30], clamp));
+  const slam = pop(f, 38, 9);
+  const rows = ["大問1", "大問2", "大問3", "大問4", "大問5", "大問6"];
+  const flash = interpolate(f, [B3 - 3, B3, B3 + 10], [0, 1, 0], clamp);
+  return (
+    <AbsoluteFill style={{ background: K.night }}>
+      {f < B2 && (
+        <AbsoluteFill style={{ transform: `translate(${f >= 38 && f < 46 ? Math.sin(f * 3) * 12 : 0}px, 0)` }}>
+          <div style={{ position: "absolute", left: 0, right: 0, top: 250, textAlign: "center", fontFamily: G, fontWeight: 700, fontSize: 76, color: "#fff", opacity: inn(f, 0, 6) }}>中学入試まで、</div>
+          <div style={{ position: "absolute", left: 230, top: 420, width: 620, height: 700, background: "#fff", borderRadius: 28, overflow: "hidden", boxShadow: "0 40px 90px rgba(0,0,0,0.6)", transform: `scale(${0.86 + 0.14 * slam}) rotate(${-3 + 3 * slam}deg)` }}>
+            <div style={{ height: 150, background: RED, display: "grid", placeItems: "center", fontFamily: G, fontWeight: 700, fontSize: 84, color: "#fff" }}>あと</div>
+            <div style={{ fontFamily: G, fontWeight: 700, fontSize: 400, lineHeight: 1.1, textAlign: "center", color: K.ink, filter: f < 38 ? "blur(3px)" : "none" }}>{day}</div>
+            <div style={{ position: "absolute", right: 40, bottom: 30, fontFamily: G, fontWeight: 700, fontSize: 90, color: K.ink }}>日</div>
+          </div>
+          <div style={{ position: "absolute", left: 0, right: 0, top: 1200, textAlign: "center", fontFamily: G, fontWeight: 700, fontSize: 92, color: YEL, transform: `scale(${pop(f, 44, 9)})` }}>もう、1か月。</div>
+        </AbsoluteFill>
+      )}
+      {f >= B2 && f < B3 && (
+        <AbsoluteFill>
+          <div style={{ position: "absolute", left: 30, right: 30, top: 190, textAlign: "center", fontFamily: G, fontWeight: 700, fontSize: 80, lineHeight: 1.3, color: "#fff", transform: `scale(${0.85 + 0.15 * pop(f, B2, 12)})` }}>合否を分けるのは<br /><Y>最後の2つの大問。</Y></div>
+          <div style={{ position: "absolute", left: 130, top: 520, width: 820, background: "#fff", borderRadius: 12, padding: "24px 36px 30px", boxShadow: "0 40px 90px rgba(0,0,0,0.6)", transform: `translateY(${(1 - pop(f, B2, 14)) * 500}px) rotate(-1.5deg)`, fontFamily: G, color: K.ink }}>
+            <div style={{ fontSize: 40, fontWeight: 700, borderBottom: `4px solid ${K.ink}`, paddingBottom: 10 }}>算数　解答用紙</div>
+            {rows.map((r, i) => {
+              const last = i >= 4;
+              const at = B2 + 12 + i * 4;
+              const glow = last ? 0.5 + 0.5 * Math.sin((f - B2) / 3) : 0;
+              return (
+                <div key={r} style={{ display: "flex", alignItems: "center", height: last ? 150 : 84, borderBottom: "2px solid #dfe4ea", background: last && f >= B2 + 34 ? `rgba(216,55,43,${0.1 + glow * 0.22})` : "transparent", margin: "0 -36px", padding: "0 36px" }}>
+                  <div style={{ width: 150, fontSize: 36, fontWeight: 700, color: last && f >= B2 + 34 ? RED : K.ink }}>{r}</div>
+                  <div style={{ flex: 1 }} />
+                  {!last && f >= at && <div style={{ width: 62, height: 62, border: `7px solid ${RED}`, borderRadius: "50%", transform: `scale(${pop(f, at, 9)})` }} />}
+                  {last && f >= B2 + 34 && <div style={{ fontSize: 60, fontWeight: 700, color: RED, transform: `scale(${pop(f, B2 + 34 + (i - 4) * 5, 9)})` }}>白紙…？</div>}
+                </div>
+              );
+            })}
+          </div>
+          <div style={{ position: "absolute", left: 0, right: 0, top: 1380, textAlign: "center", fontFamily: G, fontWeight: 700, fontSize: 64, color: "#fff", opacity: inn(f, B2 + 44, 6), transform: `scale(${pop(f, B2 + 44, 10)})` }}>ここで<span style={{ color: RED }}>差がつく。</span></div>
+        </AbsoluteFill>
+      )}
+      {f >= B3 && (
+        <AbsoluteFill style={{ background: "#1a0f2e" }}>
+          <AbsoluteFill style={{ background: `repeating-conic-gradient(from ${f * 1.5}deg at 50% 46%, rgba(216,55,43,0.28) 0deg 9deg, transparent 9deg 18deg)` }} />
+          <div style={{ position: "absolute", left: 0, right: 0, top: 150, textAlign: "center", fontFamily: G, fontWeight: 700, fontSize: 104, color: YEL, textShadow: "0 8px 0 #000", transform: `scale(${pop(f, B3 + 4, 8)}) rotate(-3deg)` }}>ラスボス出現！</div>
+          <div style={{ position: "absolute", left: 230, top: 400, transform: `translateY(${(1 - pop(f, B3 + 2, 8)) * -900 + Math.sin(f / 4) * 14}px) rotate(${Math.sin(f / 6) * 3}deg)` }}>
+            <Boss n={sp.n} size={620} />
+          </div>
+          <MsgBox y={1320} lines={[[B3 + 16, `ラスボス「大問${sp.n}」が あらわれた！`]]} />
+        </AbsoluteFill>
+      )}
+      <AbsoluteFill style={{ background: "#fff", opacity: flash }} />
+      {[6, 12, 18, 24, 30].map((t) => <Sx key={t} at={t} src="tick" volume={0.4} />)}
+      <Sx at={38} src="hit" volume={0.55} />
+      <Sx at={B2} src="whoosh" volume={0.4} />
+      {[0, 1, 2, 3].map((i) => <Sx key={i} at={B2 + 12 + i * 4} src="pop" volume={0.3} />)}
+      <Sx at={B2 + 34} src="hit" volume={0.4} />
+      <Sx at={B3 - 26} src="riser" volume={0.5} />
+      <Sx at={B3} src="hit" volume={0.6} />
+    </AbsoluteFill>
+  );
+}
+
+// ------------------------------------------------------------ ending: boss down → key message → the big book on Amazon
+function Ending({ sp }: { sp: Spec }) {
+  const f = useCurrentFrame();
+  const E2 = s(1.9), E3 = s(4.6);
+  const conf = Array.from({ length: 46 }, (_, i) => ({ x: (i * 197) % 1080, d: (i * 7) % 30, c: [YEL, K.orange, "#3fbf6b", "#fff", "#6aa8ff"][i % 5], r: (i * 53) % 360, w: 16 + (i % 4) * 8 }));
+  const bookP = pop(f, E3 + 2, 9);
+  return (
+    <AbsoluteFill style={{ background: K.night }}>
+      {f < E2 && (
+        <AbsoluteFill style={{ background: "#1a0f2e" }}>
+          <div style={{ position: "absolute", left: 230, top: 430, transform: `translateY(${interpolate(f, [0, E2], [0, 1500], clamp) ** 1}px) rotate(${f * 9}deg) scale(${interpolate(f, [0, E2], [1, 0.5], clamp)})` }}><Boss n={sp.n} mood="dead" size={620} /></div>
+          <div style={{ position: "absolute", left: 0, right: 0, top: 260, textAlign: "center", fontFamily: G, fontWeight: 700, fontSize: 120, color: YEL, textShadow: "0 8px 0 #000", transform: `scale(${pop(f, 2, 7)}) rotate(-3deg)` }}>大問{sp.n}、撃破！</div>
+          <div style={{ position: "absolute", left: 0, right: 0, top: 440, textAlign: "center", fontFamily: G, fontWeight: 700, fontSize: 64, color: "#fff", opacity: inn(f, 14, 6) }}>(1)(2)(3) 全問正解</div>
+          {conf.map((c, i) => <div key={i} style={{ position: "absolute", left: c.x, top: -40 + (f - c.d) * 26, width: c.w, height: c.w * 0.6, background: c.c, transform: `rotate(${c.r + f * 14}deg)`, opacity: f > c.d ? 1 : 0 }} />)}
+        </AbsoluteFill>
+      )}
+      {f >= E2 && f < E3 && (
+        <AbsoluteFill>
+          <div style={{ position: "absolute", left: 40, right: 40, top: 330, textAlign: "center", fontFamily: G, fontWeight: 700, color: "#fff" }}>
+            <div style={{ fontSize: 70, opacity: inn(f, E2, 6) }}>入試まで、あと1か月。</div>
+            <div style={{ fontSize: 92, lineHeight: 1.35, marginTop: 70, transform: `scale(${0.8 + 0.2 * pop(f, E2 + 16, 9)})`, opacity: inn(f, E2 + 16, 5) }}>合否を分ける<br /><Y>最後の2つの大問</Y>は、</div>
+            <div style={{ fontSize: 88, lineHeight: 1.3, marginTop: 50, color: YEL, whiteSpace: "nowrap", transform: `scale(${pop(f, E2 + 42, 8)}) rotate(-2deg)` }}>最初の一手で、取れる。</div>
+          </div>
+        </AbsoluteFill>
+      )}
+      {f >= E3 && (
+        <AbsoluteFill>
+          <AbsoluteFill style={{ background: `repeating-conic-gradient(from ${f * 0.5}deg at 50% 41%, rgba(243,207,91,0.16) 0deg 10deg, transparent 10deg 20deg)` }} />
+          <AbsoluteFill style={{ background: `radial-gradient(circle at 50% 41%, transparent 30%, ${K.night} 78%)` }} />
+          <div style={{ position: "absolute", left: 0, right: 0, top: 150, textAlign: "center", fontFamily: G, fontWeight: 700, fontSize: 60, color: "#fff", opacity: inn(f, E3 + 10, 8) }}>直前1か月の、<Y>最後の一冊。</Y></div>
+          <div style={{ position: "absolute", left: 200, top: 270, transform: `scale(${0.2 + 0.8 * bookP}) rotate(${(1 - bookP) * -14}deg)` }}>
+            <Cover w={680} style={{ boxShadow: "0 50px 110px rgba(0,0,0,0.7), 0 0 0 3px rgba(255,255,255,0.14)" }} />
+            <div style={{ position: "absolute", left: 540, top: 410, width: 210, height: 210, borderRadius: "50%", background: RED, border: "8px solid #fff", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", fontFamily: G, fontWeight: 700, color: "#fff", transform: `rotate(10deg) scale(${pop(f, E3 + 20, 8)})`, boxShadow: "0 14px 30px rgba(0,0,0,0.5)" }}>
+              <div style={{ fontSize: 34 }}>シリーズ</div>
+              <div style={{ fontSize: 66, lineHeight: 1.05 }}>第1巻</div>
+            </div>
+          </div>
+          <div style={{ position: "absolute", left: 0, right: 0, top: 1268, display: "flex", flexDirection: "column", alignItems: "center", gap: 24 }}>
+            <div style={{ transform: `scale(${pop(f, E3 + 30, 8)})` }}><Chip style={{ fontSize: 78, padding: "16px 60px", boxShadow: "0 16px 40px rgba(0,0,0,0.5)" }}>Amazonで発売中</Chip></div>
+            <div style={{ opacity: inn(f, E3 + 44, 8) }}><SearchPill q="最後の15分 最初の一手" scale={1.1} /></div>
+            <div style={{ fontFamily: G, fontWeight: 700, fontSize: 36, color: "rgba(255,255,255,0.85)", opacity: inn(f, E3 + 56, 8) }}>全12章・動画解説つき　小5・小6</div>
+          </div>
+        </AbsoluteFill>
+      )}
+      <Sx at={0} src="hit" volume={0.6} />
+      <Sx at={4} src="chime" volume={0.5} />
+      <Sx at={E2} src="whoosh" volume={0.4} />
+      <Sx at={E2 + 42} src="hit" volume={0.5} />
+      <Sx at={E3 - 20} src="riser" volume={0.45} />
+      <Sx at={E3 + 2} src="hit" volume={0.5} />
+      <Sx at={E3 + 30} src="chime" volume={0.55} />
+    </AbsoluteFill>
+  );
+}
+
 export function PaperShort({ k }: PaperProps) {
   useBookFonts();
-  const f = useCurrentFrame();
   const sp = SPECS[k];
-  const total = s(sp.end), MARU = s(sp.maru), BOOK = s(sp.book);
+  const open = s(OPEN), mid = s(midLen(sp)), total = open + mid + s(END);
+  const MARU = s(sp.maru);
   const answers = sp.writes.filter((q) => q.maru);
-  const sfx = (at: number, src: string, volume: number, key?: string | number) => <Sequence key={key} from={Math.round(at)} durationInFrames={60} layout="none"><Audio src={staticFile(`last15/sfx/${src}.wav`)} volume={volume} /></Sequence>;
+  const msgs: [number, string][] = [
+    [4, `こうげき「${sp.slow}」！`],
+    [s(2.1), "ミス！　時間切れ…"],
+    [s(HOOK + 0.2), "ひっさつ「最初の一手」！"],
+    ...answers.map((q, i) => [q.b, i === 0 ? "(1) に命中！" : i === answers.length - 1 ? `(${i + 1}) にも命中！ 全問正解！` : `(${i + 1}) にも命中！`] as [number, string]),
+    [MARU + 34, `ラスボス「大問${sp.n}」を たおした！`],
+  ];
   return (
     <AbsoluteFill style={{ background: "#000" }}>
-      <Paper sp={sp} />
-      <TopText sp={sp} />
-      <div style={{ position: "absolute", left: 60, right: 150, top: 1540, fontFamily: G, fontWeight: 700, color: "#fff", opacity: inn(f, BOOK + s(1.2), 12) }}>
-        <div style={{ fontSize: 30, color: "rgba(255,255,255,0.65)" }}>{sp.sub}</div>
-        <div style={{ fontSize: 44, marginTop: 8 }}>『最後の15分、最初の一手。』</div>
-        <div style={{ fontSize: 28, marginTop: 10, color: YEL, opacity: inn(f, BOOK + s(2.4), 12) }}>全12テーマ・Amazonで発売中（概要欄）</div>
-      </div>
-      <Audio src={staticFile("last15/music_trick.wav")} volume={(fr) => 0.42 * interpolate(fr, [0, 12], [0, 1], clamp) * interpolate(fr, [total - 30, total], [1, 0.5], clamp)} />
-      {sfx(s(2.1), "hit", 0.45)}
-      {sfx(s(HOOK - 0.1), "whoosh", 0.4)}
-      {answers.map((q, i) => sfx(q.b, "tap", 0.5, `t${i}`))}
-      {answers.map((_, i) => sfx(MARU + i * 10, "pop", 0.4, `p${i}`))}
-      {sfx(MARU + answers.length * 10, "chime", 0.5)}
-      {sfx(BOOK, "whoosh", 0.35)}
+      <Sequence durationInFrames={open}><Opening sp={sp} /></Sequence>
+      <Sequence from={open} durationInFrames={mid}>
+        <AbsoluteFill style={{ background: "#000" }}>
+          <Paper sp={sp} />
+          <Hud sp={sp} />
+          <TopText sp={sp} />
+          <MsgBox lines={msgs} />
+          <Sx at={s(2.1)} src="hit" volume={0.45} />
+          <Sx at={s(HOOK - 0.1)} src="whoosh" volume={0.4} />
+          {answers.map((q, i) => <Sx key={`h${i}`} at={q.b} src="hit" volume={0.5} />)}
+          {answers.map((_, i) => <Sx key={`p${i}`} at={MARU + i * 10} src="pop" volume={0.4} />)}
+          <Sx at={MARU + answers.length * 10} src="chime" volume={0.5} />
+        </AbsoluteFill>
+      </Sequence>
+      <Sequence from={open + mid}><Ending sp={sp} /></Sequence>
+      <Audio src={staticFile("last15/music_boss.wav")} volume={(fr: number) => 0.4 * interpolate(fr, [0, 10], [0, 1], clamp) * interpolate(fr, [total - 40, total], [1, 0.55], clamp)} />
     </AbsoluteFill>
   );
 }
