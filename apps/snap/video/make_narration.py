@@ -55,8 +55,14 @@ for n, st in cfg.get("samples", []):
 durations = {}
 for line in cfg["lines"]:
     text = line.get("say", line["text"])
-    q = tune(json.loads(http("POST", f"/audio_query?speaker={sid}&text={urllib.parse.quote(text)}")))
-    wav = http("POST", f"/synthesis?speaker={sid}", json.dumps(q).encode())
+    lsid = sid
+    if line.get("voice"):  # per-line cast (drama Shorts): [[name, style], ...] candidates, first one found wins
+        lsid = next((find(n, st) for n, st in line["voice"] if find(n, st) is not None), sid)
+    q = tune(json.loads(http("POST", f"/audio_query?speaker={lsid}&text={urllib.parse.quote(text)}")))
+    for k in ("speedScale", "pitchScale", "intonationScale"):
+        if k in line:
+            q[k] = line[k]
+    wav = http("POST", f"/synthesis?speaker={lsid}", json.dumps(q).encode())
     p = out / f"{line['id']}.wav"
     p.write_bytes(wav)
     with wave.open(str(p)) as w:
