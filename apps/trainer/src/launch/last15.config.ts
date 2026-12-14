@@ -51,7 +51,7 @@ export const LAST15 = {
   /** Brian, Dec 12: the 12 chapters as printed in Book 1. */
   chapters: [
     { title: '動く点と面積の変化', youtube: 'https://youtu.be/n-4_5sD5Qyc' },
-    { title: '平面図形の比と面積', youtube: '' },
+    { title: '平面図形の比と面積', youtube: 'https://youtu.be/WCFDKelWFhI' },
     { title: '規則性', youtube: '' },
     { title: '整数', youtube: '' },
     { title: '場合の数', youtube: '' },
@@ -134,7 +134,7 @@ export const L15 = {
   chaptersTitle: '各章の動画',
   chapter: (n: number) => `第${n}章`,
   pending: '順次公開',
-  pendingNote: '第2章は12月18日に公開します。その後は毎週2章ずつ公開し、1月25日までに全12章がそろいます。',
+  pendingNote: '動画は順次公開しています。1月25日までに全12章がそろいます。',
   play: '再生する',
   booksTitle: 'シリーズの本',
   back: 'トップへ',
