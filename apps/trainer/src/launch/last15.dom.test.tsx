@@ -57,7 +57,9 @@ describe('最後の15分 series (Dec 12)', () => {
 
   it('chapters without a video say 順次公開, with the release plan above them; the form says what an email opens', () => {
     const html = renderToStaticMarkup(<Last15Page />);
-    expect(html).toContain(L15.pendingNote);
+    const pending = LAST15.chapters.some((c) => !youtubeId(c.youtube));
+    // The release-plan note shows only while a chapter is still missing (all 12 are out since Dec 14).
+    expect(html.includes(L15.pendingNote)).toBe(pending);
     expect(html).toContain(L15.readersBody);
     expect(html.split('>順次公開<').length - 1).toBe(LAST15.chapters.filter((c) => !youtubeId(c.youtube)).length);
     expect(html).not.toContain('準備中');
