@@ -56,7 +56,7 @@ export const LAST15 = {
     { title: '整数', youtube: 'https://youtu.be/aiUWKiabDh4' },
     { title: '場合の数', youtube: 'https://youtu.be/yFm5YtNZvN4' },
     { title: '新しいルール', youtube: 'https://youtu.be/w2hoWQIpPxA' },
-    { title: '速さ', youtube: '' },
+    { title: '速さ', youtube: 'https://youtu.be/ZCSebdHHyTQ' },
     { title: '特殊算', youtube: '' },
     { title: '割合と比', youtube: '' },
     { title: '立体', youtube: '' },
