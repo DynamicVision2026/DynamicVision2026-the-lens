@@ -58,7 +58,7 @@ export const LAST15 = {
     { title: '新しいルール', youtube: 'https://youtu.be/w2hoWQIpPxA' },
     { title: '速さ', youtube: 'https://youtu.be/ZCSebdHHyTQ' },
     { title: '特殊算', youtube: 'https://youtu.be/tLJSfpTEBfo' },
-    { title: '割合と比', youtube: '' },
+    { title: '割合と比', youtube: 'https://youtu.be/Gn3e792YRu4' },
     { title: '立体', youtube: 'https://youtu.be/pr_sKsoFMEE' },
     { title: '水そう', youtube: '' },
     { title: '立体の切断と体積', youtube: '' },
