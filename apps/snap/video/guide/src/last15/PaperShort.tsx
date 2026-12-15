@@ -14,10 +14,11 @@ import { INK, PEN, Pen, Written, penFrom, type Stroke } from "./TrickShort";
  *   stairs = 第5章 例題3 (1段か2段ずつ上る階段)   clock = 第8章 例題3 (3時からの時計の針)
  *   cut    = 第12章 例題1 (ななめに切った四角柱)
  */
-export type PaperProps = { k: "stairs" | "clock" | "cut" };
+export type PaperProps = { k: "stairs" | "clock" | "cut"; fast?: boolean }; // fast = 2.8 s opening: the boss asks the question from frame 0
 const RED = "#d8372b";
 const YEL = "#f3cf5b";
 const HOOK = 3.4; // seconds (inside the paper part)
+const FAST_OPEN = 2.8;
 const OPEN = 9; // opening: countdown → the last-month strategy (基礎は広げない／最後の2つの大問に集中) → the boss appears
 const END = 10.8; // ending: boss down → the strategy again → the big book
 type W = { text: string; x: number; y: number; size: number; a: number; b: number; w: number; maru?: boolean };
@@ -32,6 +33,7 @@ const P = (t: ReactNode, x: number, y: number, size = 42, color = INK, weight = 
 const Tag = ({ n }: { n: number }) => <div style={{ position: "absolute", left: 110, top: 34, background: INK, color: "#fff", fontFamily: G, fontWeight: 700, fontSize: 34, padding: "4px 20px", borderRadius: 6 }}>大問 {n}</div>;
 
 type Spec = {
+  q: ReactNode; // the question the boss asks in the fast opening
   hook: ReactNode; // top text during the hook
   memo: string[]; // the slow way, scribbled on the scratch memo
   printed: ReactNode;
@@ -58,6 +60,7 @@ const stairPath = () => {
 };
 const stepNum = (i: number, t: string, a: number, d = 0.35) => wr(t, SX(i) + (122 - em(t) * 54) / 2, SY(i) - 64, 54, a, d);
 const STAIRS: Spec = {
+  q: <>7段の階段、<br />上り方は何通り？</>,
   hook: <>階段の上り方。<br /><Y>書き出したら、負け。</Y></>,
   memo: ["1111111　111112　111121　111211", "112111　121111　211111　11122", "11212　11221　12112　12121 …", "あと何通り…？"],
   printed: (
@@ -118,6 +121,7 @@ const Clock = () => {
   );
 };
 const CLOCK: Spec = {
+  q: <>長針と短針、次に<br />重なるのは何分後？</>,
   hook: <>時計の針の問題。<br /><Y>5.5でわったら、負け。</Y></>,
   memo: ["90 ÷ 5.5 ＝ ？", "5.5 ） 90.0　→　16.3636363…", "わり切れない…", "答えは何分後…？"],
   printed: (
@@ -198,6 +202,7 @@ const Stacked = ({ f }: { f: number }) => {
   );
 };
 const CUT: Spec = {
+  q: <>ななめに切った立体。<br />体積は？</>,
   hook: <>ななめ切りの体積。<br /><Y>分けて計算したら、負け。</Y></>,
   memo: ["四角柱と…三角柱に分ける？", "6×6×4＝144　のこりは…", "ここの高さは 2？ 4？ 6？", "わからない…"],
   printed: (
@@ -233,7 +238,8 @@ const CUT: Spec = {
 
 const SPECS: Record<PaperProps["k"], Spec> = { stairs: STAIRS, clock: CLOCK, cut: CUT };
 const midLen = (sp: Spec) => sp.maru + 3.0; // the paper part ends 3 s after the red circles start
-export const paperFrames = ({ k }: PaperProps) => s(OPEN) + s(midLen(SPECS[k])) + s(END);
+const openLen = (fast?: boolean) => (fast ? FAST_OPEN : OPEN);
+export const paperFrames = ({ k, fast }: PaperProps) => s(openLen(fast)) + s(midLen(SPECS[k])) + s(END);
 
 const arcPts = ([x1, y1, cx, cy, x2, y2]: Arc["p"]) => Array.from({ length: 9 }, (_, i) => {
   const t = i / 8;
@@ -542,10 +548,38 @@ function Ending({ sp }: { sp: Spec }) {
   );
 }
 
-export function PaperShort({ k }: PaperProps) {
+// ------------------------------------------------------------ fast opening (2.8 s): the boss is there on frame 0 and asks the question
+function FastOpening({ sp }: { sp: Spec }) {
+  const f = useCurrentFrame();
+  const end = s(FAST_OPEN);
+  const flash = interpolate(f, [end - 4, end], [0, 1], clamp); // frame 0 stays crisp: it is the first thing a scroller sees
+  return (
+    <AbsoluteFill style={{ background: "#1a0f2e" }}>
+      <AbsoluteFill style={{ background: `repeating-conic-gradient(from ${f * 1.5}deg at 50% 62%, rgba(216,55,43,0.28) 0deg 9deg, transparent 9deg 18deg)` }} />
+      <div style={{ position: "absolute", left: 0, right: 0, top: 150, display: "flex", justifyContent: "center", gap: 16 }}>
+        <div style={{ background: RED, color: "#fff", fontFamily: G, fontWeight: 700, fontSize: 40, padding: "8px 28px", borderRadius: 40 }}>中学入試　最後の大問</div>
+        <div style={{ background: "#fff", color: K.ink, fontFamily: G, fontWeight: 700, fontSize: 40, padding: "8px 24px", borderRadius: 40 }}>あと30日</div>
+      </div>
+      <div style={{ position: "absolute", left: 60, right: 60, top: 250, transform: `scale(${0.9 + 0.1 * pop(f, 0, 9)}) rotate(-1.5deg)` }}>
+        <div style={{ background: "#fff", borderRadius: 36, border: `8px solid ${K.ink}`, padding: "30px 20px 34px", textAlign: "center", fontFamily: G, fontWeight: 700, fontSize: 88, lineHeight: 1.28, color: K.ink, boxShadow: "0 18px 0 rgba(0,0,0,0.35)" }}>{sp.q}</div>
+        <svg width={120} height={70} style={{ position: "absolute", left: 420, bottom: -58 }}><polygon points="10,0 110,0 60,64" fill="#fff" stroke={K.ink} strokeWidth={8} strokeLinejoin="round" /><rect x={12} y={-6} width={96} height={12} fill="#fff" /></svg>
+      </div>
+      <div style={{ position: "absolute", left: 270, top: 640, transform: `translateY(${Math.sin(f / 4) * 12}px) rotate(${Math.sin(f / 6) * 3}deg) scale(${0.94 + 0.06 * pop(f, 0, 8)})` }}>
+        <Boss n={sp.n} size={540} />
+      </div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1335, textAlign: "center", fontFamily: G, fontWeight: 700, fontSize: 108, color: YEL, textShadow: "0 8px 0 #000", transform: `scale(${pop(f, 30, 8)}) rotate(-3deg)` }}>一手で倒せる？</div>
+      <AbsoluteFill style={{ background: "#fff", opacity: flash }} />
+      <Sx at={0} src="hit" volume={0.6} />
+      <Sx at={30} src="pop" volume={0.5} />
+      <Sx at={end - 16} src="whoosh" volume={0.4} />
+    </AbsoluteFill>
+  );
+}
+
+export function PaperShort({ k, fast }: PaperProps) {
   useBookFonts();
   const sp = SPECS[k];
-  const open = s(OPEN), mid = s(midLen(sp)), total = open + mid + s(END);
+  const open = s(openLen(fast)), mid = s(midLen(sp)), total = open + mid + s(END);
   const MARU = s(sp.maru);
   const answers = sp.writes.filter((q) => q.maru);
   const msgs: [number, string][] = [
@@ -557,7 +591,7 @@ export function PaperShort({ k }: PaperProps) {
   ];
   return (
     <AbsoluteFill style={{ background: "#000" }}>
-      <Sequence durationInFrames={open}><Opening sp={sp} /></Sequence>
+      <Sequence durationInFrames={open}>{fast ? <FastOpening sp={sp} /> : <Opening sp={sp} />}</Sequence>
       <Sequence from={open} durationInFrames={mid}>
         <AbsoluteFill style={{ background: "#000" }}>
           <Paper sp={sp} />
@@ -572,7 +606,7 @@ export function PaperShort({ k }: PaperProps) {
         </AbsoluteFill>
       </Sequence>
       <Sequence from={open + mid}><Ending sp={sp} /></Sequence>
-      <Audio src={staticFile(`last15/chip_${k}.wav`)} volume={(fr: number) => 0.5 * interpolate(fr, [0, 6], [0, 1], clamp) * (fr >= open && fr < open + mid ? 0.72 : 1)} />
+      <Audio src={staticFile(`last15/chip_${k}${fast ? "_fast" : ""}.wav`)} volume={(fr: number) => 0.5 * interpolate(fr, [0, 6], [0, 1], clamp) * (fr >= open && fr < open + mid ? 0.72 : 1)} />
     </AbsoluteFill>
   );
 }

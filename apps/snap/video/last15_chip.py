@@ -73,6 +73,13 @@ class Track:
 
 
 def opening(tr):
+    if STING < 1:  # fast cut: the boss is on screen from the first frame
+        return sting(tr)
+    heartbeat(tr)
+    sting(tr)
+
+
+def heartbeat(tr):
     # 0–2.3 heartbeat speeding up towards the calendar slam (1.27 s), then a low hit
     t = 0.05
     gap = 0.34
@@ -94,7 +101,10 @@ def opening(tr):
     n = int(0.85 * SR); tt = np.arange(n) / SR
     f = 220 * 2 ** (tt / 0.85 * 2)
     tr.add(STING - 0.85, 0.1 * np.where((np.cumsum(f) / SR) % 1 < 0.5, 1.0, -1.0) * np.linspace(0.2, 1, n))
-    # 4.7 boss sting: crash + falling chromatic run, then a menacing bass riff to 7.2
+
+
+def sting(tr):
+    # boss sting: crash + falling chromatic run, then a menacing bass riff until the opening ends
     tr.add(STING, noise(0.7, 0.34, 5, 7, 4)); tr.add(STING, kick(0.8))
     run = ["E6", "D#6", "D6", "C#6", "C6", "B5", "A#5", "A5", "G#5", "G5", "F#5", "F5", "E5"]
     for i, nn in enumerate(run):
@@ -216,6 +226,9 @@ def sfx(out):
 
 if __name__ == "__main__":
     out, mid, name = Path(sys.argv[1]), float(sys.argv[2]), sys.argv[3]
+    if len(sys.argv) > 4 and sys.argv[4] == "fast":
+        OPEN, STING = 2.8, 0.0
+        name += "_fast"
     total = OPEN + mid + END
     tr = Track(total)
     opening(tr)
