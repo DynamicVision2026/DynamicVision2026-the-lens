@@ -61,7 +61,7 @@ export const LAST15 = {
     { title: '割合と比', youtube: 'https://youtu.be/Gn3e792YRu4' },
     { title: '立体', youtube: 'https://youtu.be/pr_sKsoFMEE' },
     { title: '水そう', youtube: 'https://youtu.be/uzJ-MBBOxdk' },
-    { title: '立体の切断と体積', youtube: '' },
+    { title: '立体の切断と体積', youtube: 'https://youtu.be/pEsLk5mizXw' },
   ] as Last15Chapter[],
   /** Where the reader's email goes (the つまずきマップ server; it accepts posts from lens.beyondculture.ai only). */
   readerApi: (import.meta.env?.VITE_READER_API as string | undefined) || 'https://tsumazuki.beyondculture.ai/api/reader',
