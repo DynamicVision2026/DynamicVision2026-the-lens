@@ -416,8 +416,8 @@ function Hud({ sp }: { sp: Spec }) {
   );
 }
 
-const Sx = ({ at, src, volume = 0.5 }: { at: number; src: string; volume?: number }) => (
-  <Sequence from={Math.max(0, Math.round(at))} durationInFrames={70} layout="none"><Audio src={staticFile(`last15/sfx8/${src}.wav`)} volume={volume * 0.7} /></Sequence>
+const Sx = ({ at, src, volume = 0.5, dir = "sfx8" }: { at: number; src: string; volume?: number; dir?: string }) => (
+  <Sequence from={Math.max(0, Math.round(at))} durationInFrames={70} layout="none"><Audio src={staticFile(`last15/${dir}/${src}.wav`)} volume={volume * 0.7} /></Sequence>
 );
 
 // ------------------------------------------------------------ opening: あと30日 → 最後の2つの大問 → ラスボス出現
@@ -492,14 +492,16 @@ function Opening({ sp }: { sp: Spec }) {
 }
 
 // ------------------------------------------------------------ ending: boss down → key message → the big book on Amazon
-function Ending({ sp }: { sp: Spec }) {
+/** `intro` replaces the boss-down beat (first 1.9 s) and `dir` the sound set, so other Shorts can share the strategy + big-book ending. */
+export function Ending({ sp, intro, dir = "sfx8" }: { sp: { n: number }; intro?: ReactNode; dir?: string }) {
   const f = useCurrentFrame();
   const E2 = s(1.9), E3 = s(5.4);
   const conf = Array.from({ length: 46 }, (_, i) => ({ x: (i * 197) % 1080, d: (i * 7) % 30, c: [YEL, K.orange, "#3fbf6b", "#fff", "#6aa8ff"][i % 5], r: (i * 53) % 360, w: 16 + (i % 4) * 8 }));
   const bookP = pop(f, E3 + 2, 9);
   return (
     <AbsoluteFill style={{ background: K.night }}>
-      {f < E2 && (
+      {f < E2 && intro}
+      {f < E2 && !intro && (
         <AbsoluteFill style={{ background: "#1a0f2e" }}>
           <div style={{ position: "absolute", left: 230, top: 430, transform: `translateY(${interpolate(f, [0, E2], [0, 1500], clamp) ** 1}px) rotate(${f * 9}deg) scale(${interpolate(f, [0, E2], [1, 0.5], clamp)})` }}><Boss n={sp.n} mood="dead" size={620} /></div>
           <div style={{ position: "absolute", left: 0, right: 0, top: 260, textAlign: "center", fontFamily: G, fontWeight: 700, fontSize: 120, color: YEL, textShadow: "0 8px 0 #000", transform: `scale(${pop(f, 2, 7)}) rotate(-3deg)` }}>大問{sp.n}、撃破！</div>
@@ -536,14 +538,14 @@ function Ending({ sp }: { sp: Spec }) {
           </div>
         </AbsoluteFill>
       )}
-      <Sx at={0} src="hit" volume={0.6} />
-      <Sx at={4} src="chime" volume={0.5} />
-      <Sx at={E2} src="whoosh" volume={0.4} />
-      <Sx at={E2 + 38} src="pop" volume={0.5} />
-      <Sx at={E2 + 68} src="hit" volume={0.5} />
-      <Sx at={E3 - 20} src="riser" volume={0.45} />
-      <Sx at={E3 + 2} src="hit" volume={0.5} />
-      <Sx at={E3 + 30} src="chime" volume={0.55} />
+      <Sx at={0} src="hit" volume={0.6} dir={dir} />
+      <Sx at={4} src="chime" volume={0.5} dir={dir} />
+      <Sx at={E2} src="whoosh" volume={0.4} dir={dir} />
+      <Sx at={E2 + 38} src="pop" volume={0.5} dir={dir} />
+      <Sx at={E2 + 68} src="hit" volume={0.5} dir={dir} />
+      <Sx at={E3 - 20} src="riser" volume={0.45} dir={dir} />
+      <Sx at={E3 + 2} src="hit" volume={0.5} dir={dir} />
+      <Sx at={E3 + 30} src="chime" volume={0.55} dir={dir} />
     </AbsoluteFill>
   );
 }
