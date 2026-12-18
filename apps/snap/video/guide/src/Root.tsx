@@ -19,6 +19,7 @@ import { PaperShort, paperFrames, type PaperProps } from "./last15/PaperShort";
 import { L15Short, l15ShortFrames, type L15ShortProps } from "./last15/Shorts";
 import { TANK_FRAMES, TankShort } from "./last15/TankShort";
 import { NEWTON_FRAMES, NewtonShort } from "./last15/NewtonShort";
+import { CORNER_FRAMES, CornerShort } from "./last15/CornerShort";
 
 export function Root() {
   return (
@@ -37,6 +38,7 @@ export function Root() {
       <Composition id="LensShort" component={LensShort} defaultProps={{ stage: "ca" } as LensShortProps} calculateMetadata={({ props }: { props: LensShortProps }) => ({ durationInFrames: lensShortFrames(props) })} durationInFrames={lensShortFrames({ stage: "ca" })} fps={30} width={1080} height={1920} />
       <Composition id="Last15Paper" component={PaperShort} defaultProps={{ k: "stairs" } as PaperProps} calculateMetadata={({ props }: { props: PaperProps }) => ({ durationInFrames: paperFrames(props) })} durationInFrames={paperFrames({ k: "stairs" })} fps={30} width={1080} height={1920} />
       <Composition id="Last15PaperAd" component={PaperShort} defaultProps={{ k: "clock", ad: true } as PaperProps} calculateMetadata={({ props }: { props: PaperProps }) => ({ durationInFrames: paperFrames(props) })} durationInFrames={paperFrames({ k: "clock", ad: true })} fps={30} width={1080} height={1920} />
+      <Composition id="Last15Corner" component={CornerShort} durationInFrames={CORNER_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="Last15Newton" component={NewtonShort} durationInFrames={NEWTON_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="Last15Tank" component={TankShort} durationInFrames={TANK_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="Last15BigQ" component={BigQShort} durationInFrames={BIGQ_FRAMES} fps={30} width={1080} height={1920} />
