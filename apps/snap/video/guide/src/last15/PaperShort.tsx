@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { AbsoluteFill, Audio, Img, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
 import { Chip, Cover, G, HANDF, K, SearchPill, clamp, inn, pop, s, useBookFonts } from "./kit";
 import { INK, PEN, Pen, Written, penFrom, type Stroke } from "./TrickShort";
@@ -14,7 +14,8 @@ import { INK, PEN, Pen, Written, penFrom, type Stroke } from "./TrickShort";
  *   stairs = 第5章 例題3 (1段か2段ずつ上る階段)   clock = 第8章 例題3 (3時からの時計の針)
  *   cut    = 第12章 例題1 (ななめに切った四角柱)
  */
-export type PaperProps = { k: "stairs" | "clock" | "cut"; fast?: boolean }; // fast = 2.8 s opening: the boss asks the question from frame 0
+export type PaperProps = { k: "stairs" | "clock" | "cut"; fast?: boolean; ad?: boolean }; // fast = 2.8 s opening: the boss asks the question from frame 0
+// ad = the ~25 s paid version: fast opening, the book on screen from frame 0, the paper part sped up, a two-book ending
 const RED = "#d8372b";
 const YEL = "#f3cf5b";
 const HOOK = 3.4; // seconds (inside the paper part)
@@ -239,7 +240,11 @@ const CUT: Spec = {
 const SPECS: Record<PaperProps["k"], Spec> = { stairs: STAIRS, clock: CLOCK, cut: CUT };
 const midLen = (sp: Spec) => sp.maru + 3.0; // the paper part ends 3 s after the red circles start
 const openLen = (fast?: boolean) => (fast ? FAST_OPEN : OPEN);
-export const paperFrames = ({ k, fast }: PaperProps) => s(openLen(fast)) + s(midLen(SPECS[k])) + s(END);
+const AD_END = 8.0; // ad ending: boss down 1.2 s → strategy 2 s → both books 4.8 s
+const AD_BOOKAT = 3.2;
+const adMid = (sp: Spec) => quick(sp).maru + 2.0;
+export const paperFrames = ({ k, fast, ad }: PaperProps) =>
+  ad ? s(FAST_OPEN) + s(adMid(SPECS[k])) + s(AD_END) : s(openLen(fast)) + s(midLen(SPECS[k])) + s(END);
 
 const arcPts = ([x1, y1, cx, cy, x2, y2]: Arc["p"]) => Array.from({ length: 9 }, (_, i) => {
   const t = i / 8;
@@ -253,15 +258,32 @@ function strokesOf(sp: Spec): Stroke[] {
 }
 
 /** The slow way: a yellow scratch memo lying over the questions, scribbled in pencil, stamped 時間切れ, then pulled away. */
-function Memo({ lines }: { lines: string[] }) {
+type Tm = { hook: number; stamp: number; start: number; step: number }; // seconds, seconds, frames, frames
+const TM: Tm = { hook: HOOK, stamp: 2.1, start: 6, step: 13 };
+const TM_AD: Tm = { hook: 2.1, stamp: 1.3, start: 3, step: 8 };
+const AD_K = 0.65; // the paper part after the hook plays at 1/0.65 speed in the ad version
+/** The ad version of a spec: everything after the hook moved to start at TM_AD.hook and squeezed by AD_K. */
+function quick(sp: Spec): Spec {
+  const fr = (x: number) => Math.round(s(TM_AD.hook) + (x - s(HOOK)) * AD_K);
+  const sec = (x: number) => TM_AD.hook + (x - HOOK) * AD_K;
+  return {
+    ...sp,
+    writes: sp.writes.map((w) => ({ ...w, a: fr(w.a), b: fr(w.b) })),
+    boxes: sp.boxes?.map((q) => ({ ...q, a: fr(q.a), b: fr(q.b) })),
+    arcs: sp.arcs?.map((q) => ({ ...q, a: fr(q.a), b: fr(q.b) })),
+    caps: sp.caps.map(([a, n, z]) => [sec(a), n, z] as [number, ReactNode, number]),
+    maru: sec(sp.maru), book: sec(sp.book), end: sec(sp.end),
+  };
+}
+function Memo({ lines, tm = TM }: { lines: string[]; tm?: Tm }) {
   const f = useCurrentFrame();
-  const out = interpolate(f, [s(HOOK - 0.1), s(HOOK + 0.35)], [0, 1], clamp);
+  const out = interpolate(f, [s(tm.hook - 0.1), s(tm.hook + 0.35)], [0, 1], clamp);
   if (out >= 1) return null;
-  const stampAt = s(2.1);
+  const stampAt = s(tm.stamp);
   return (
     <div style={{ position: "absolute", left: 84, top: 528, width: 900, height: 452, background: "#f6efcf", borderRadius: 6, boxShadow: "0 16px 36px rgba(0,0,0,0.3)", transform: `translateX(${-out * out * 1300}px) rotate(${1.4 - out * 8}deg)`, padding: "30px 40px" }}>
       {lines.map((l, i) => {
-        const at = 6 + i * 13;
+        const at = tm.start + i * tm.step;
         const p = interpolate(f, [at, at + 12], [0, 100], clamp);
         return <div key={i} style={{ fontFamily: HANDF, fontWeight: 600, fontSize: 46, lineHeight: 1.9, color: "#5d6169", whiteSpace: "nowrap", clipPath: `inset(-20% ${100 - p}% -20% 0)` }}>{l}</div>;
       })}
@@ -272,7 +294,7 @@ function Memo({ lines }: { lines: string[] }) {
   );
 }
 
-function Paper({ sp }: { sp: Spec }) {
+function Paper({ sp, tm = TM }: { sp: Spec; tm?: Tm }) {
   const f = useCurrentFrame();
   const pen = penFrom(strokesOf(sp), f);
   const shake = { x: Math.sin(f / 23) * 3 + Math.sin(f / 7.3) * 1.2, y: Math.cos(f / 19) * 3, r: Math.sin(f / 41) * 0.25 };
@@ -308,7 +330,7 @@ function Paper({ sp }: { sp: Spec }) {
             return <ellipse key={i} cx={cx} cy={cy} rx={q.w / 2 + 34} ry={q.w > 250 ? q.size * 0.82 : q.size * 0.58} fill="none" stroke={RED} strokeWidth={7} pathLength={1} strokeDasharray={1} strokeDashoffset={1 - p} strokeLinecap="round" opacity={p > 0 ? 0.9 : 0} transform={`rotate(${q.w > 250 ? -1.5 : -5} ${cx} ${cy})`} />;
           })}
         </svg>
-        <Memo lines={sp.memo} />
+        <Memo lines={sp.memo} tm={tm} />
         {circled.map((q, i) => {
           const d = f - q.b;
           if (d < 0 || d > 16) return null;
@@ -322,7 +344,7 @@ function Paper({ sp }: { sp: Spec }) {
             </div>
           );
         })}
-        <svg style={{ position: "absolute", left: 0, top: 0, overflow: "visible", opacity: inn(f, s(HOOK + 0.2), 8) }} width={1080} height={1080}>
+        <svg style={{ position: "absolute", left: 0, top: 0, overflow: "visible", opacity: inn(f, s(tm.hook + 0.2), 8) }} width={1080} height={1080}>
           <Pen {...pen} />
         </svg>
       </div>
@@ -331,7 +353,7 @@ function Paper({ sp }: { sp: Spec }) {
   );
 }
 
-function TopText({ sp }: { sp: Spec }) {
+function TopText({ sp, tm = TM }: { sp: Spec; tm?: Tm }) {
   const f = useCurrentFrame();
   const all: [number, ReactNode, number][] = [
     [0, sp.hook, 84],
@@ -342,7 +364,7 @@ function TopText({ sp }: { sp: Spec }) {
   const i = all.findIndex((c, j) => f >= s(c[0]) && f < s(all[j + 1]?.[0] ?? 1e9));
   if (i < 0 || !all[i][1]) return null;
   const p = pop(f, s(all[i][0]), 13);
-  const jolt = i === 0 && f >= s(2.1) && f < s(2.1) + 8 ? Math.sin(f * 2.4) * 7 : 0; // the stamp lands
+  const jolt = i === 0 && f >= s(tm.stamp) && f < s(tm.stamp) + 8 ? Math.sin(f * 2.4) * 7 : 0; // the stamp lands
   return (
     <div style={{ position: "absolute", left: 30, right: 30, top: 186, height: 214, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", fontFamily: HANDF, fontWeight: 600, fontSize: all[i][2], lineHeight: 1.25, color: "#fff", transform: `translateX(${jolt}px) scale(${0.8 + 0.2 * p})`, opacity: Math.min(1, p * 1.5) }}>
       <div style={{ whiteSpace: "nowrap" }}>{all[i][1]}</div>
@@ -396,7 +418,7 @@ function MsgBox({ lines, y = 1528 }: { lines: [number, string][]; y?: number }) 
 }
 
 /** Boss name + HP bar in the top bar; each answered 小問 takes a third. */
-function Hud({ sp }: { sp: Spec }) {
+function Hud({ sp, ad }: { sp: Spec; ad?: boolean }) {
   const f = useCurrentFrame();
   const hits = sp.writes.filter((q) => q.maru).map((q) => q.b);
   const hp = hits.reduce((v, at, i) => v - interpolate(f, [at, at + 10], [0, 1 / hits.length], clamp) * (i < hits.length ? 1 : 0), 1);
@@ -404,13 +426,14 @@ function Hud({ sp }: { sp: Spec }) {
   const mood = hp < 0.02 ? "dead" : justHit ? "hit" : "angry";
   const col = hp > 0.6 ? "#3fbf6b" : hp > 0.3 ? YEL : RED;
   return (
-    <div style={{ position: "absolute", left: 44, top: 96, display: "flex", alignItems: "center", gap: 18, transform: `translateX(${justHit ? Math.sin(f * 2.6) * 8 : 0}px)` }}>
+    <div style={{ position: "absolute", left: ad ? 158 : 44, top: ad ? 62 : 96, display: "flex", alignItems: "center", gap: 18, transform: `translateX(${justHit ? Math.sin(f * 2.6) * 8 : 0}px)` }}>
       <div style={{ transform: `rotate(${mood === "dead" ? 18 : -4}deg)` }}><Boss n={sp.n} mood={mood} size={74} /></div>
       <div>
         <div style={{ fontFamily: G, fontWeight: 700, fontSize: 30, color: "#fff" }}>ラスボス　大問{sp.n}　<span style={{ color: col }}>HP</span></div>
-        <div style={{ width: 640, height: 26, background: "#2a2f3a", border: "4px solid #fff", borderRadius: 14, marginTop: 6, overflow: "hidden" }}>
+        <div style={{ width: ad ? 560 : 640, height: 26, background: "#2a2f3a", border: "4px solid #fff", borderRadius: 14, marginTop: 6, overflow: "hidden" }}>
           <div style={{ width: `${Math.max(0, hp) * 100}%`, height: "100%", background: col }} />
         </div>
+        {ad && <div style={{ fontFamily: G, fontWeight: 700, fontSize: 27, color: YEL, marginTop: 8, whiteSpace: "nowrap" }}>『最後の15分、最初の一手。』{sp.sub}</div>}
       </div>
     </div>
   );
@@ -550,8 +573,75 @@ export function Ending({ sp, intro, dir = "sfx8" }: { sp: { n: number }; intro?:
   );
 }
 
+
+// ------------------------------------------------------------ ad ending (8 s): boss down → the strategy → both books on Amazon
+const Cover2 = ({ w, style }: { w: number; style?: CSSProperties }) => (
+  <Img src={staticFile("last15/cover2.jpg")} style={{ width: w, height: (w * 2034) / 1440, borderRadius: 8, boxShadow: "0 40px 90px rgba(0,0,0,0.6), 0 0 0 2px rgba(255,255,255,0.1)", ...style }} />
+);
+/** Small Book 1 cover in the top-left corner, on screen from frame 0 to the ending. */
+const CornerBook = () => (
+  <div style={{ position: "absolute", left: 30, top: 58, transform: "rotate(-4deg)" }}>
+    <Cover w={112} style={{ borderRadius: 5, boxShadow: "0 10px 24px rgba(0,0,0,0.55), 0 0 0 3px #fff" }} />
+  </div>
+);
+function AdEnding({ sp }: { sp: Spec }) {
+  const f = useCurrentFrame();
+  const E2 = s(1.2), E3 = s(AD_BOOKAT);
+  const conf = Array.from({ length: 46 }, (_, i) => ({ x: (i * 197) % 1080, d: (i * 7) % 24, c: [YEL, K.orange, "#3fbf6b", "#fff", "#6aa8ff"][i % 5], r: (i * 53) % 360, w: 16 + (i % 4) * 8 }));
+  const b1 = pop(f, E3 + 2, 9), b2 = pop(f, E3 + 12, 9);
+  const label = (at: number): CSSProperties => ({ fontFamily: G, fontWeight: 700, color: "#fff", textAlign: "center", opacity: inn(f, at, 6), transform: `scale(${0.85 + 0.15 * pop(f, at, 9)})` });
+  return (
+    <AbsoluteFill style={{ background: K.night }}>
+      {f < E2 && (
+        <AbsoluteFill style={{ background: "#1a0f2e" }}>
+          <div style={{ position: "absolute", left: 230, top: 430, transform: `translateY(${interpolate(f, [0, E2], [0, 1300], clamp)}px) rotate(${f * 11}deg) scale(${interpolate(f, [0, E2], [1, 0.5], clamp)})` }}><Boss n={sp.n} mood="dead" size={620} /></div>
+          <div style={{ position: "absolute", left: 0, right: 0, top: 260, textAlign: "center", fontFamily: G, fontWeight: 700, fontSize: 120, color: YEL, textShadow: "0 8px 0 #000", transform: `scale(${pop(f, 1, 6)}) rotate(-3deg)` }}>大問{sp.n}、撃破！</div>
+          {conf.map((c, i) => <div key={i} style={{ position: "absolute", left: c.x, top: -40 + (f - c.d) * 34, width: c.w, height: c.w * 0.6, background: c.c, transform: `rotate(${c.r + f * 14}deg)`, opacity: f > c.d ? 1 : 0 }} />)}
+        </AbsoluteFill>
+      )}
+      {f >= E2 && f < E3 && (
+        <div style={{ position: "absolute", left: 40, right: 40, top: 420, textAlign: "center", fontFamily: G, fontWeight: 700, color: "#fff" }}>
+          <div style={{ display: "inline-block", fontSize: 54, background: RED, padding: "8px 36px", borderRadius: 60 }}>入試直前の作戦</div>
+          <div style={{ fontSize: 86, lineHeight: 1.3, marginTop: 70, opacity: inn(f, E2 + 6, 5), transform: `scale(${0.8 + 0.2 * pop(f, E2 + 6, 8)})` }}>基礎は、<span style={{ color: "#6fd08c" }}>もう広げない。</span></div>
+          <div style={{ fontSize: 92, lineHeight: 1.3, marginTop: 50, opacity: inn(f, E2 + 24, 5), transform: `scale(${0.8 + 0.2 * pop(f, E2 + 24, 8)})` }}><Y>最後の2つの大問</Y>に<br />集中する。</div>
+        </div>
+      )}
+      {f >= E3 && (
+        <AbsoluteFill>
+          <AbsoluteFill style={{ background: `repeating-conic-gradient(from ${f * 0.5}deg at 50% 36%, rgba(243,207,91,0.16) 0deg 10deg, transparent 10deg 20deg)` }} />
+          <AbsoluteFill style={{ background: `radial-gradient(circle at 50% 36%, transparent 30%, ${K.night} 78%)` }} />
+          <div style={{ position: "absolute", left: 0, right: 0, top: 130, textAlign: "center", fontFamily: G, fontWeight: 700, fontSize: 64, color: "#fff", opacity: inn(f, E3 + 6, 8) }}>最後の2つの大問、<Y>この2冊で。</Y></div>
+          <div style={{ position: "absolute", left: 556, top: 300, transform: `translateX(${(1 - b2) * 500}px) rotate(${6 - (1 - b2) * 10}deg)` }}><Cover2 w={440} /></div>
+          <div style={{ position: "absolute", left: 76, top: 250, transform: `scale(${0.2 + 0.8 * b1}) rotate(${-5 + (1 - b1) * -12}deg)` }}><Cover w={500} style={{ boxShadow: "0 50px 110px rgba(0,0,0,0.75), 0 0 0 3px rgba(255,255,255,0.14)" }} /></div>
+          <div style={{ position: "absolute", left: 40, width: 520, top: 984, ...label(E3 + 16) }}>
+            <div style={{ display: "inline-block", fontSize: 34, background: RED, padding: "4px 22px", borderRadius: 40 }}>第1巻</div>
+            <div style={{ fontSize: 46, marginTop: 10 }}>48題で<Y>解き方</Y>を学ぶ</div>
+          </div>
+          <div style={{ position: "absolute", left: 540, width: 520, top: 984, ...label(E3 + 26) }}>
+            <div style={{ display: "inline-block", fontSize: 34, background: "#2f9e6a", padding: "4px 22px", borderRadius: 40 }}>第2巻</div>
+            <div style={{ fontSize: 46, marginTop: 10 }}>実践100題で<Y>解き切る</Y></div>
+          </div>
+          <div style={{ position: "absolute", left: 0, right: 0, top: 1160, display: "flex", flexDirection: "column", alignItems: "center", gap: 24 }}>
+            <div style={{ transform: `scale(${pop(f, E3 + 38, 8)})` }}><Chip style={{ fontSize: 76, padding: "14px 60px", boxShadow: "0 16px 40px rgba(0,0,0,0.5)" }}>Amazonで発売中</Chip></div>
+            <div style={{ opacity: inn(f, E3 + 50, 8) }}><SearchPill q="最後の15分 最初の一手" scale={1.05} /></div>
+            <div style={{ fontFamily: G, fontWeight: 700, fontSize: 36, color: "rgba(255,255,255,0.85)", opacity: inn(f, E3 + 60, 8) }}>第1巻は全12章・動画解説つき　小5・小6</div>
+          </div>
+        </AbsoluteFill>
+      )}
+      <Sx at={0} src="hit" volume={0.6} />
+      <Sx at={3} src="chime" volume={0.5} />
+      <Sx at={E2} src="whoosh" volume={0.4} />
+      <Sx at={E2 + 24} src="pop" volume={0.5} />
+      <Sx at={E3 - 20} src="riser" volume={0.45} />
+      <Sx at={E3 + 2} src="hit" volume={0.5} />
+      <Sx at={E3 + 12} src="pop" volume={0.45} />
+      <Sx at={E3 + 38} src="chime" volume={0.55} />
+    </AbsoluteFill>
+  );
+}
+
 // ------------------------------------------------------------ fast opening (2.8 s): the boss is there on frame 0 and asks the question
-function FastOpening({ sp }: { sp: Spec }) {
+function FastOpening({ sp, ad }: { sp: Spec; ad?: boolean }) {
   const f = useCurrentFrame();
   const end = s(FAST_OPEN);
   const flash = interpolate(f, [end - 4, end], [0, 1], clamp); // frame 0 stays crisp: it is the first thing a scroller sees
@@ -560,7 +650,7 @@ function FastOpening({ sp }: { sp: Spec }) {
       <AbsoluteFill style={{ background: `repeating-conic-gradient(from ${f * 1.5}deg at 50% 62%, rgba(216,55,43,0.28) 0deg 9deg, transparent 9deg 18deg)` }} />
       <div style={{ position: "absolute", left: 0, right: 0, top: 150, display: "flex", justifyContent: "center", gap: 16 }}>
         <div style={{ background: RED, color: "#fff", fontFamily: G, fontWeight: 700, fontSize: 40, padding: "8px 28px", borderRadius: 40 }}>中学入試　最後の大問</div>
-        <div style={{ background: "#fff", color: K.ink, fontFamily: G, fontWeight: 700, fontSize: 40, padding: "8px 24px", borderRadius: 40 }}>あと30日</div>
+        <div style={{ background: "#fff", color: K.ink, fontFamily: G, fontWeight: 700, fontSize: 40, padding: "8px 24px", borderRadius: 40 }}>{ad ? "入試直前" : "あと30日"}</div>
       </div>
       <div style={{ position: "absolute", left: 60, right: 60, top: 250, transform: `scale(${0.9 + 0.1 * pop(f, 0, 9)}) rotate(-1.5deg)` }}>
         <div style={{ background: "#fff", borderRadius: 36, border: `8px solid ${K.ink}`, padding: "30px 20px 34px", textAlign: "center", fontFamily: G, fontWeight: 700, fontSize: 88, lineHeight: 1.28, color: K.ink, boxShadow: "0 18px 0 rgba(0,0,0,0.35)" }}>{sp.q}</div>
@@ -578,8 +668,9 @@ function FastOpening({ sp }: { sp: Spec }) {
   );
 }
 
-export function PaperShort({ k, fast }: PaperProps) {
+export function PaperShort({ k, fast, ad }: PaperProps) {
   useBookFonts();
+  if (ad) return <AdShort k={k} />;
   const sp = SPECS[k];
   const open = s(openLen(fast)), mid = s(midLen(sp)), total = open + mid + s(END);
   const MARU = s(sp.maru);
@@ -609,6 +700,42 @@ export function PaperShort({ k, fast }: PaperProps) {
       </Sequence>
       <Sequence from={open + mid}><Ending sp={sp} /></Sequence>
       <Audio src={staticFile(`last15/chip_${k}${fast ? "_fast" : ""}.wav`)} volume={(fr: number) => 0.5 * interpolate(fr, [0, 6], [0, 1], clamp) * (fr >= open && fr < open + mid ? 0.72 : 1)} />
+    </AbsoluteFill>
+  );
+}
+
+/** The ~25 s paid version: same boss fight, faster, with the book in the corner from frame 0 and both books at the end. */
+function AdShort({ k }: { k: PaperProps["k"] }) {
+  const sp = quick(SPECS[k]);
+  const tm = TM_AD;
+  const open = s(FAST_OPEN), mid = s(adMid(SPECS[k]));
+  const MARU = s(sp.maru);
+  const answers = sp.writes.filter((q) => q.maru);
+  const msgs: [number, string][] = [
+    [3, `こうげき「${sp.slow}」！`],
+    [s(tm.stamp), "ミス！　時間切れ…"],
+    [s(tm.hook + 0.2), "ひっさつ「最初の一手」！"],
+    ...answers.map((q, i) => [q.b, i === 0 ? "(1) に命中！" : i === answers.length - 1 ? `(${i + 1}) にも命中！ 全問正解！` : `(${i + 1}) にも命中！`] as [number, string]),
+  ];
+  return (
+    <AbsoluteFill style={{ background: "#000" }}>
+      <Sequence durationInFrames={open}><FastOpening sp={sp} ad /><CornerBook /></Sequence>
+      <Sequence from={open} durationInFrames={mid}>
+        <AbsoluteFill style={{ background: "#000" }}>
+          <Paper sp={sp} tm={tm} />
+          <Hud sp={sp} ad />
+          <CornerBook />
+          <TopText sp={sp} tm={tm} />
+          <MsgBox lines={msgs} />
+          <Sx at={s(tm.stamp)} src="hit" volume={0.45} />
+          <Sx at={s(tm.hook - 0.1)} src="whoosh" volume={0.4} />
+          {answers.map((q, i) => <Sx key={`h${i}`} at={q.b} src="hit" volume={0.5} />)}
+          {answers.map((_, i) => <Sx key={`p${i}`} at={MARU + i * 10} src="pop" volume={0.4} />)}
+          <Sx at={MARU + answers.length * 10} src="chime" volume={0.5} />
+        </AbsoluteFill>
+      </Sequence>
+      <Sequence from={open + mid}><AdEnding sp={sp} /></Sequence>
+      <Audio src={staticFile(`last15/chip_${k}_ad.wav`)} volume={(fr: number) => 0.5 * interpolate(fr, [0, 6], [0, 1], clamp) * (fr >= open && fr < open + mid ? 0.72 : 1)} />
     </AbsoluteFill>
   );
 }

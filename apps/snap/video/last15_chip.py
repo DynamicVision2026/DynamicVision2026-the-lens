@@ -170,7 +170,7 @@ def ending(tr, t0):
         tr.add(t0 + 17 * e, square(hz(nn), 0.75, 0.5, 0.075, 2.2, vib=0.004))
     tr.add(t0, kick(0.7)); tr.add(t0, noise(0.5, 0.25, 7, 3, 4)); tr.add(t0 + 17 * e, noise(0.6, 0.2, 6, 4, 4))
     # 1.9–4.6 key message: soft pulse, then a snare roll into the book
-    for i in range(9):
+    for i in range(min(9, int((BOOKAT - 1.95) / 0.36))):
         tr.add(t0 + 1.95 + i * 0.36, tri(hz("C3") if i % 2 == 0 else hz("G2"), 0.3, 0.3, 5))
         tr.add(t0 + 1.95 + i * 0.36, square(hz(["E5", "G5", "C6", "G5", "E5", "G5", "C6", "G5", "E5"][i]), 0.16, 0.25, 0.06, 8))
     for i in range(16):
@@ -229,6 +229,9 @@ if __name__ == "__main__":
     if len(sys.argv) > 4 and sys.argv[4] == "fast":
         OPEN, STING = 2.8, 0.0
         name += "_fast"
+    if len(sys.argv) > 4 and sys.argv[4] == "ad":  # ~25 s paid version: fast opening, 8 s ending with the books at 3.2 s
+        OPEN, STING, END, BOOKAT = 2.8, 0.0, 8.0, 3.2
+        name += "_ad"
     total = OPEN + mid + END
     tr = Track(total)
     opening(tr)
