@@ -240,7 +240,7 @@ const CUT: Spec = {
 const SPECS: Record<PaperProps["k"], Spec> = { stairs: STAIRS, clock: CLOCK, cut: CUT };
 const midLen = (sp: Spec) => sp.maru + 3.0; // the paper part ends 3 s after the red circles start
 const openLen = (fast?: boolean) => (fast ? FAST_OPEN : OPEN);
-const AD_END = 8.0; // ad ending: boss down 1.2 s → strategy 2 s → both books 4.8 s
+export const AD_END = 8.0; // ad ending: boss down 1.2 s → strategy 2 s → both books 4.8 s
 const AD_BOOKAT = 3.2;
 const adMid = (sp: Spec) => quick(sp).maru + 2.0;
 export const paperFrames = ({ k, fast, ad }: PaperProps) =>
@@ -579,12 +579,12 @@ const Cover2 = ({ w, style }: { w: number; style?: CSSProperties }) => (
   <Img src={staticFile("last15/cover2.jpg")} style={{ width: w, height: (w * 2034) / 1440, borderRadius: 8, boxShadow: "0 40px 90px rgba(0,0,0,0.6), 0 0 0 2px rgba(255,255,255,0.1)", ...style }} />
 );
 /** Small Book 1 cover in the top-left corner, on screen from frame 0 to the ending. */
-const CornerBook = () => (
+export const CornerBook = () => (
   <div style={{ position: "absolute", left: 30, top: 58, transform: "rotate(-4deg)" }}>
     <Cover w={112} style={{ borderRadius: 5, boxShadow: "0 10px 24px rgba(0,0,0,0.55), 0 0 0 3px #fff" }} />
   </div>
 );
-function AdEnding({ sp }: { sp: Spec }) {
+export function AdEnding({ sp, intro }: { sp: { n: number }; intro?: ReactNode }) {
   const f = useCurrentFrame();
   const E2 = s(1.2), E3 = s(AD_BOOKAT);
   const conf = Array.from({ length: 46 }, (_, i) => ({ x: (i * 197) % 1080, d: (i * 7) % 24, c: [YEL, K.orange, "#3fbf6b", "#fff", "#6aa8ff"][i % 5], r: (i * 53) % 360, w: 16 + (i % 4) * 8 }));
@@ -592,7 +592,8 @@ function AdEnding({ sp }: { sp: Spec }) {
   const label = (at: number): CSSProperties => ({ fontFamily: G, fontWeight: 700, color: "#fff", textAlign: "center", opacity: inn(f, at, 6), transform: `scale(${0.85 + 0.15 * pop(f, at, 9)})` });
   return (
     <AbsoluteFill style={{ background: K.night }}>
-      {f < E2 && (
+      {f < E2 && intro}
+      {f < E2 && !intro && (
         <AbsoluteFill style={{ background: "#1a0f2e" }}>
           <div style={{ position: "absolute", left: 230, top: 430, transform: `translateY(${interpolate(f, [0, E2], [0, 1300], clamp)}px) rotate(${f * 11}deg) scale(${interpolate(f, [0, E2], [1, 0.5], clamp)})` }}><Boss n={sp.n} mood="dead" size={620} /></div>
           <div style={{ position: "absolute", left: 0, right: 0, top: 260, textAlign: "center", fontFamily: G, fontWeight: 700, fontSize: 120, color: YEL, textShadow: "0 8px 0 #000", transform: `scale(${pop(f, 1, 6)}) rotate(-3deg)` }}>大問{sp.n}、撃破！</div>
