@@ -40,12 +40,22 @@ const Fr = ({ a, b, size }: { a: number; b: number; size: number }) => (
 );
 
 /** The triangle with its tick marks. `off` pushes each corner piece outward (0 = in place). */
-function Tri({ f, offA = 0, offB = 0, offC = 0, fillA, fillB, fillC, fillM, nums = {}, dark = false }: { f: number; offA?: number; offB?: number; offC?: number; fillA?: string; fillB?: string; fillC?: string; fillM?: string; nums?: { a?: ReactNode; b?: ReactNode; c?: ReactNode; m?: ReactNode }; dark?: boolean }) {
+function Tri({ f, offA = 0, offB = 0, offC = 0, fillA, fillB, fillC, fillM, nums = {}, dark = false, pizza = true }: { f: number; offA?: number; offB?: number; offC?: number; fillA?: string; fillB?: string; fillC?: string; fillM?: string; nums?: { a?: ReactNode; b?: ReactNode; c?: ReactNode; m?: ReactNode }; dark?: boolean; pizza?: boolean }) {
   const ink = dark ? "#fff" : K.ink;
-  const piece = (ps: P[], off: number, fill: string | undefined, rot: number, key: string) => {
-    const c = cen(...ps), v: P = [c[0] - MIDC[0], c[1] - MIDC[1]], L = Math.hypot(v[0], v[1]);
+  const pep: P[] = [[540, 900], [470, 1010], [600, 1050], [330, 1200], [520, 1170], [690, 1240], [250, 1330], [430, 1320], [610, 1340], [800, 1330], [740, 1140], [400, 1100]];
+  const piece = (ps: P[], off: number, fill: string | undefined, rot: number, key: string, crust?: [P, P]) => {
+    const c = cen(...ps), v: P = [c[0] - MIDC[0], c[1] - MIDC[1]], L = Math.hypot(v[0], v[1]) || 1;
     const dx = (v[0] / L) * off, dy = (v[1] / L) * off;
-    return <polygon key={key} points={pts(...ps)} fill={fill ?? "transparent"} stroke={ink} strokeWidth={5} strokeLinejoin="round" transform={`translate(${dx} ${dy}) rotate(${rot * off * 0.06} ${c[0]} ${c[1]})`} />;
+    return (
+      <g key={key} transform={`translate(${dx} ${dy}) rotate(${rot * off * 0.06} ${c[0]} ${c[1]})`}>
+        <clipPath id={`cl-${key}`}><polygon points={pts(...ps)} /></clipPath>
+        <polygon points={pts(...ps)} fill={pizza ? "#f8cf5e" : fill ?? "transparent"} />
+        {pizza && <g clipPath={`url(#cl-${key})`}>{pep.map((q, i) => <g key={i}><circle cx={q[0]} cy={q[1]} r={34} fill="#c8402f" /><circle cx={q[0] - 9} cy={q[1] - 8} r={6} fill="#e0705f" /><circle cx={q[0] + 10} cy={q[1] + 6} r={5} fill="#a8301f" /></g>)}</g>}
+        {pizza && fill && <polygon points={pts(...ps)} fill={fill} opacity={0.35} />}
+        {pizza && crust && <line x1={crust[0][0]} y1={crust[0][1]} x2={crust[1][0]} y2={crust[1][1]} stroke="#c98a3b" strokeWidth={30} strokeLinecap="round" />}
+        <polygon points={pts(...ps)} fill="none" stroke={ink} strokeWidth={5} strokeLinejoin="round" />
+      </g>
+    );
   };
   const ticks = (p: P, q: P, n: number) => Array.from({ length: n - 1 }, (_, i) => {
     const m = lerp(p, q, (i + 1) / n), d: P = [q[0] - p[0], q[1] - p[1]], L = Math.hypot(d[0], d[1]), nx = -d[1] / L, ny = d[0] / L;
@@ -53,14 +63,14 @@ function Tri({ f, offA = 0, offB = 0, offC = 0, fillA, fillB, fillC, fillM, nums
   });
   const lab = (t: string, p: P, dx: number, dy: number) => <text x={p[0] + dx} y={p[1] + dy} textAnchor="middle" fontFamily={G} fontWeight={700} fontSize={46} fill={ink}>{t}</text>;
   const num = (n: ReactNode, p: P) => n === undefined ? null : (
-    <foreignObject x={p[0] - 90} y={p[1] - 40} width={180} height={80}><div style={{ height: 80, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: G, fontWeight: 700, fontSize: 56, color: ink }}>{n}</div></foreignObject>
+    <foreignObject x={p[0] - 160} y={p[1] - 40} width={320} height={80}><div style={{ height: 80, display: "flex", alignItems: "center", justifyContent: "center" }}><div style={{ fontFamily: G, fontWeight: 700, fontSize: 50, color: K.ink, background: "rgba(255,255,255,0.92)", borderRadius: 18, padding: "0 14px", border: `3px solid ${K.ink}`, whiteSpace: "nowrap" }}>{n}</div></div></foreignObject>
   );
   return (
     <svg width={1080} height={1920} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
-      <polygon points={pts(D, E, F)} fill={fillM ?? "transparent"} stroke={ink} strokeWidth={5} strokeLinejoin="round" />
+      {piece([D, E, F], 0, fillM, 0, "m")}
       {piece([A, D, F], offA, fillA, -1, "a")}
-      {piece([B, D, E], offB, fillB, 1, "b")}
-      {piece([C, E, F], offC, fillC, 1, "c")}
+      {piece([B, D, E], offB, fillB, 1, "b", [B, E])}
+      {piece([C, E, F], offC, fillC, 1, "c", [E, C])}
       {offA + offB + offC === 0 && <>{ticks(A, B, 5)}{ticks(B, C, 4)}{ticks(C, A, 3)}</>}
       {lab("A", A, 0, -22)}{lab("B", B, -34, 30)}{lab("C", C, 34, 30)}
       {lab("D", D, -42, 8)}{lab("E", E, 0, 54)}{lab("F", F, 40, 8)}
@@ -85,17 +95,17 @@ function Hook() {
     <AbsoluteFill style={{ background: K.night, transform: `translate(${[16, 30, 44].some((a) => f >= a && f < a + 5) ? Math.sin(f * 3) * 12 : 0}px, 0)` }}>
       <AbsoluteFill style={{ background: `repeating-conic-gradient(from ${f * 1.2}deg at 50% 62%, rgba(243,207,91,0.10) 0deg 9deg, transparent 9deg 18deg)` }} />
       <div style={{ position: "absolute", left: 0, right: 0, top: 150, display: "flex", justifyContent: "center", gap: 16 }}>
-        <div style={{ background: RED, color: "#fff", fontFamily: G, fontWeight: 700, fontSize: 40, padding: "8px 28px", borderRadius: 40 }}>難関校レベル</div>
-        <div style={{ background: "#fff", color: K.ink, fontFamily: G, fontWeight: 700, fontSize: 40, padding: "8px 24px", borderRadius: 40 }}>偏差値60〜65</div>
+        <div style={{ background: RED, color: "#fff", fontFamily: G, fontWeight: 700, fontSize: 40, padding: "8px 28px", borderRadius: 40 }}>三角ピザ 120cm²</div>
+        <div style={{ background: "#fff", color: K.ink, fontFamily: G, fontWeight: 700, fontSize: 40, padding: "8px 24px", borderRadius: 40 }}>難関校レベル</div>
       </div>
-      <div style={{ position: "absolute", left: 20, right: 20, top: 250, textAlign: "center", fontFamily: G, fontWeight: 700, fontSize: 104, lineHeight: 1.18, color: "#fff", transform: `scale(${0.9 + 0.1 * pop(f, 0, 8)})` }}>
-        すみを3つ切ると、<br /><span style={{ color: YEL }}>真ん中は何cm²？</span>
+      <div style={{ position: "absolute", left: 20, right: 20, top: 250, textAlign: "center", fontFamily: G, fontWeight: 700, fontSize: 92, lineHeight: 1.22, color: "#fff", transform: `scale(${0.9 + 0.1 * pop(f, 0, 8)})` }}>
+        3人がすみを1つずつ。<br /><span style={{ color: YEL }}>真ん中は何cm²？</span>
       </div>
-      <Tri f={f} dark offA={oA} offB={oB} offC={oC} fillA="rgba(229,121,59,0.85)" fillB="rgba(59,125,216,0.85)" fillC="rgba(47,158,106,0.85)" fillM={`rgba(243,207,91,${0.25 + glow * 0.5})`} nums={{ m: f >= 50 ? "？" : undefined }} />
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1460, textAlign: "center", fontFamily: G, fontWeight: 700, fontSize: 54, color: "rgba(255,255,255,0.85)" }}>三角形ABC ＝ 120cm²</div>
+      <Tri f={f} dark offA={oA} offB={oB} offC={oC} fillM={glow ? `rgba(255,255,255,${glow * 0.45})` : undefined} nums={{ a: f >= 22 ? "兄" : undefined, b: f >= 36 ? "姉" : undefined, c: f >= 50 ? "弟" : undefined, m: f >= 54 ? "？" : undefined }} />
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1460, textAlign: "center", fontFamily: G, fontWeight: 700, fontSize: 54, color: "rgba(255,255,255,0.85)" }}>だれのピースが、いちばん大きい？</div>
       {slash(16, 300, 980, 860, 1130)}{slash(30, 210, 1090, 420, 1440)}{slash(44, 920, 1150, 300, 1440)}
-      {sp(16, 80, 820, -12)}{sp(30, 40, 1500, 8)}{sp(44, 640, 1520, -6)}
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1640, textAlign: "center", fontFamily: G, fontWeight: 700, fontSize: 100, color: YEL, textShadow: "0 8px 0 #000", transform: `scale(${pop(f, 58, 8)}) rotate(-3deg)` }}>一手で出せる？</div>
+      {sp(16, 70, 700, -12)}{sp(30, 30, 1520, 8)}{sp(44, 640, 1520, -6)}
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1640, textAlign: "center", fontFamily: G, fontWeight: 700, fontSize: 100, color: YEL, textShadow: "0 8px 0 #000", transform: `scale(${pop(f, 58, 8)}) rotate(-3deg)` }}>一手でわかる？</div>
       <CornerBook />
       <AbsoluteFill style={{ background: "#fff", opacity: flash }} />
       <Sx at={0} src="hit" volume={0.6} />
@@ -149,7 +159,7 @@ function Card() {
 function Caption() {
   const f = useCurrentFrame();
   const caps: [number, ReactNode][] = [
-    [T_SLOW + 0.2, <>DEFの<span style={{ color: RED }}>底辺は？ 高さは？</span></>],
+    [T_SLOW + 0.2, <>入試では<span style={{ color: RED }}>ただの三角形</span>で出る</>],
     [T_MOVE + 0.9, <>すみの三角形は、<span style={{ color: K.orange }}>2辺の比をかけるだけ</span></>],
     [SM, <>真ん中は、<span style={{ color: RED }}>全体からすみを引く</span></>],
     [T_WHY, null],
@@ -172,13 +182,13 @@ function Figure() {
   if (f < s(T_MOVE)) return <Tri f={f} />;
   const on = (t: number) => f >= s(t);
   const lift = (t: number) => interpolate(f, [s(t), s(t) + 10, s(t) + 70, s(t) + 84], [0, 46, 46, 0], clamp);
-  const n = (t: number, v: number) => (on(t + 2.0) ? <span style={{ display: "inline-block", transform: `scale(${pop(f, s(t + 2.0), 8)})` }}>{v}</span> : undefined);
+  const n = (t: number, v: number | string) => (on(t + 2.0) ? <span style={{ display: "inline-block", transform: `scale(${pop(f, s(t + 2.0), 8)})` }}>{v}</span> : undefined);
   const mGlow = on(SM) ? 0.45 + 0.35 * Math.sin(f / 3) : 0;
   return (
     <Tri f={f} offA={lift(SA)} offB={lift(SB)} offC={lift(SC)}
       fillA={on(SA) ? "rgba(229,121,59,0.55)" : undefined} fillB={on(SB) ? "rgba(59,125,216,0.5)" : undefined} fillC={on(SC) ? "rgba(47,158,106,0.5)" : undefined}
       fillM={on(SM) ? `rgba(243,207,91,${mGlow})` : undefined}
-      nums={{ a: n(SA, 32), b: n(SB, 18), c: n(SC, 30), m: on(SM + 1.8) ? <span style={{ color: RED, fontSize: 70, transform: `scale(${pop(f, s(SM + 1.8), 7)})`, display: "inline-block" }}>40</span> : undefined }} />
+      nums={{ a: n(SA, "兄 32" as unknown as number), b: n(SB, "姉 18" as unknown as number), c: n(SC, "弟 30" as unknown as number), m: on(SM + 1.8) ? <span style={{ color: RED, fontSize: 62, transform: `scale(${pop(f, s(SM + 1.8), 7)})`, display: "inline-block" }}>真ん中 40</span> : undefined }} />
   );
 }
 
@@ -229,7 +239,7 @@ function Body() {
       <Calc at={SA} until={SB} color={CA_}>△ADF ＝ 120 ×<Fr a={2} b={5} size={60} />×<Fr a={2} b={3} size={60} />＝ 32</Calc>
       <Calc at={SB} until={SC} color={CB_}>△BDE ＝ 120 ×<Fr a={3} b={5} size={60} />×<Fr a={1} b={4} size={60} />＝ 18</Calc>
       <Calc at={SC} until={SM} color={CC_}>△CEF ＝ 120 ×<Fr a={3} b={4} size={60} />×<Fr a={1} b={3} size={60} />＝ 30</Calc>
-      <Calc at={SM} until={T_WHY} color={RED}>120 − (32＋18＋30) ＝ 40 ＝ 全体の<Fr a={1} b={3} size={60} /></Calc>
+      <Calc at={SM} until={T_WHY} color={RED}>120 − (32＋18＋30) ＝ 40</Calc>
       <Memo />
       <Why />
       <CornerBook />
@@ -252,8 +262,8 @@ function Reveal() {
   const st: CSSProperties = { position: "absolute", left: 0, right: 0, textAlign: "center", fontFamily: G, fontWeight: 700 };
   return (
     <AbsoluteFill style={{ background: K.night }}>
-      <div style={{ ...st, top: 300, fontSize: 110, color: YEL, transform: `scale(${pop(f, 1, 6)}) rotate(-3deg)` }}>真ん中＝40cm²</div>
-      <div style={{ ...st, top: 470, fontSize: 80, color: "#fff", opacity: inn(f, 10, 5) }}>ちょうど<span style={{ color: RED }}>3分の1</span>！</div>
+      <div style={{ ...st, top: 280, fontSize: 96, color: YEL, transform: `scale(${pop(f, 1, 6)}) rotate(-3deg)` }}>残った真ん中が</div>
+      <div style={{ ...st, top: 420, fontSize: 110, color: "#fff", opacity: inn(f, 8, 5), transform: `scale(${pop(f, 8, 7)})` }}><span style={{ color: RED }}>いちばん大きい！</span></div>
       {conf.map((c, i) => <div key={i} style={{ position: "absolute", left: c.x, top: -40 + (f - c.d) * 34, width: c.w, height: c.w * 0.6, background: c.c, transform: `rotate(${c.r + f * 14}deg)`, opacity: f > c.d ? 1 : 0 }} />)}
     </AbsoluteFill>
   );
