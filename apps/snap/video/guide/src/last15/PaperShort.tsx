@@ -611,7 +611,7 @@ function AdEnding({ sp }: { sp: Spec }) {
           <AbsoluteFill style={{ background: `repeating-conic-gradient(from ${f * 0.5}deg at 50% 36%, rgba(243,207,91,0.16) 0deg 10deg, transparent 10deg 20deg)` }} />
           <AbsoluteFill style={{ background: `radial-gradient(circle at 50% 36%, transparent 30%, ${K.night} 78%)` }} />
           <div style={{ position: "absolute", left: 0, right: 0, top: 130, textAlign: "center", fontFamily: G, fontWeight: 700, fontSize: 64, color: "#fff", opacity: inn(f, E3 + 6, 8) }}>最後の2つの大問、<Y>この2冊で。</Y></div>
-          <div style={{ position: "absolute", left: 556, top: 300, transform: `translateX(${(1 - b2) * 500}px) rotate(${6 - (1 - b2) * 10}deg)` }}><Cover2 w={440} /></div>
+          <div style={{ position: "absolute", left: 590, top: 306, transform: `translateX(${(1 - b2) * 500}px) rotate(${6 - (1 - b2) * 10}deg)` }}><Cover2 w={424} /></div>
           <div style={{ position: "absolute", left: 76, top: 250, transform: `scale(${0.2 + 0.8 * b1}) rotate(${-5 + (1 - b1) * -12}deg)` }}><Cover w={500} style={{ boxShadow: "0 50px 110px rgba(0,0,0,0.75), 0 0 0 3px rgba(255,255,255,0.14)" }} /></div>
           <div style={{ position: "absolute", left: 40, width: 520, top: 984, ...label(E3 + 16) }}>
             <div style={{ display: "inline-block", fontSize: 34, background: RED, padding: "4px 22px", borderRadius: 40 }}>第1巻</div>
