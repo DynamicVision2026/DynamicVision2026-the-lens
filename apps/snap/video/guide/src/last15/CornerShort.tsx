@@ -264,6 +264,9 @@ function Reveal() {
     <AbsoluteFill style={{ background: K.night }}>
       <div style={{ ...st, top: 280, fontSize: 96, color: YEL, transform: `scale(${pop(f, 1, 6)}) rotate(-3deg)` }}>残った真ん中が</div>
       <div style={{ ...st, top: 420, fontSize: 110, color: "#fff", opacity: inn(f, 8, 5), transform: `scale(${pop(f, 8, 7)})` }}><span style={{ color: RED }}>いちばん大きい！</span></div>
+      <div style={{ position: "absolute", inset: 0, transform: `scale(${0.7 + 0.3 * pop(f, 4, 9)})`, transformOrigin: "50% 60%" }}>
+        <Tri f={f} dark fillM={`rgba(255,255,255,${0.35 + 0.25 * Math.sin(f / 2)})`} nums={{ a: "兄 32", b: "姉 18", c: "弟 30", m: <span style={{ color: RED, fontSize: 64 }}>真ん中 40</span> }} />
+      </div>
       {conf.map((c, i) => <div key={i} style={{ position: "absolute", left: c.x, top: -40 + (f - c.d) * 34, width: c.w, height: c.w * 0.6, background: c.c, transform: `rotate(${c.r + f * 14}deg)`, opacity: f > c.d ? 1 : 0 }} />)}
     </AbsoluteFill>
   );
