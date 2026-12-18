@@ -29,7 +29,7 @@ const cen = (...ps: P[]): P => [ps.reduce((a, p) => a + p[0], 0) / ps.length, ps
 const MIDC = cen(D, E, F);
 
 const Sx = ({ at, src, volume = 0.5 }: { at: number; src: string; volume?: number }) => (
-  <Sequence from={Math.max(0, Math.round(at))} durationInFrames={70} layout="none"><Audio src={staticFile(`last15/sfx8/${src}.wav`)} volume={volume * 0.7} /></Sequence>
+  <Sequence from={Math.max(0, Math.round(at))} durationInFrames={70} layout="none"><Audio src={staticFile(`last15/sfxp/${src}.wav`)} volume={volume * 0.7} /></Sequence>
 );
 
 /** Stacked fraction: b分のa. */
@@ -278,8 +278,8 @@ export function CornerShort() {
     <AbsoluteFill style={{ background: "#000" }}>
       <Sequence durationInFrames={s(T_END)}><Body /></Sequence>
       <Sequence durationInFrames={s(T_SLOW)}><Hook /></Sequence>
-      <Sequence from={s(T_END)}><AdEnding sp={{ n: N }} intro={<Reveal />} /></Sequence>
-      <Audio src={staticFile("last15/chip_corner_ad.wav")} volume={(fr: number) => 0.5 * interpolate(fr, [0, 6], [0, 1], clamp) * (fr >= s(T_SLOW) && fr < s(T_END) ? 0.72 : 1)} />
+      <Sequence from={s(T_END)}><AdEnding sp={{ n: N }} intro={<Reveal />} dir="sfxp" /></Sequence>
+      <Audio src={staticFile("last15/music_pizza.wav")} volume={(fr: number) => 0.5 * interpolate(fr, [0, 6], [0, 1], clamp) * (fr >= s(T_SLOW) && fr < s(T_END) ? 0.72 : 1)} />
     </AbsoluteFill>
   );
 }

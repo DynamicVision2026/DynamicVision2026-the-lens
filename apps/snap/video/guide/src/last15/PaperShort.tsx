@@ -584,7 +584,7 @@ export const CornerBook = () => (
     <Cover w={112} style={{ borderRadius: 5, boxShadow: "0 10px 24px rgba(0,0,0,0.55), 0 0 0 3px #fff" }} />
   </div>
 );
-export function AdEnding({ sp, intro }: { sp: { n: number }; intro?: ReactNode }) {
+export function AdEnding({ sp, intro, dir = "sfx8" }: { sp: { n: number }; intro?: ReactNode; dir?: string }) {
   const f = useCurrentFrame();
   const E2 = s(1.2), E3 = s(AD_BOOKAT);
   const conf = Array.from({ length: 46 }, (_, i) => ({ x: (i * 197) % 1080, d: (i * 7) % 24, c: [YEL, K.orange, "#3fbf6b", "#fff", "#6aa8ff"][i % 5], r: (i * 53) % 360, w: 16 + (i % 4) * 8 }));
@@ -629,14 +629,14 @@ export function AdEnding({ sp, intro }: { sp: { n: number }; intro?: ReactNode }
           </div>
         </AbsoluteFill>
       )}
-      <Sx at={0} src="hit" volume={0.6} />
-      <Sx at={3} src="chime" volume={0.5} />
-      <Sx at={E2} src="whoosh" volume={0.4} />
-      <Sx at={E2 + 24} src="pop" volume={0.5} />
-      <Sx at={E3 - 20} src="riser" volume={0.45} />
-      <Sx at={E3 + 2} src="hit" volume={0.5} />
-      <Sx at={E3 + 12} src="pop" volume={0.45} />
-      <Sx at={E3 + 38} src="chime" volume={0.55} />
+      <Sx at={0} src="hit" volume={0.6} dir={dir} />
+      <Sx at={3} src="chime" volume={0.5} dir={dir} />
+      <Sx at={E2} src="whoosh" volume={0.4} dir={dir} />
+      <Sx at={E2 + 24} src="pop" volume={0.5} dir={dir} />
+      <Sx at={E3 - 20} src="riser" volume={0.45} dir={dir} />
+      <Sx at={E3 + 2} src="hit" volume={0.5} dir={dir} />
+      <Sx at={E3 + 12} src="pop" volume={0.45} dir={dir} />
+      <Sx at={E3 + 38} src="chime" volume={0.55} dir={dir} />
     </AbsoluteFill>
   );
 }
