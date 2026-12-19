@@ -575,7 +575,7 @@ export function Ending({ sp, intro, dir = "sfx8" }: { sp: { n: number }; intro?:
 
 
 // ------------------------------------------------------------ ad ending (8 s): boss down → the strategy → both books on Amazon
-const Cover2 = ({ w, style }: { w: number; style?: CSSProperties }) => (
+export const Cover2 = ({ w, style }: { w: number; style?: CSSProperties }) => (
   <Img src={staticFile("last15/cover2.jpg")} style={{ width: w, height: (w * 2034) / 1440, borderRadius: 8, boxShadow: "0 40px 90px rgba(0,0,0,0.6), 0 0 0 2px rgba(255,255,255,0.1)", ...style }} />
 );
 /** Small Book 1 cover in the top-left corner, on screen from frame 0 to the ending. */
