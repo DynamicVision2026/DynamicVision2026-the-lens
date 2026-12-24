@@ -79,6 +79,9 @@ describe('最後の15分 series (Dec 12)', () => {
     expect(html).toContain('第12章：水・回転体・円すいと球');
     expect(html).toContain('>中3<');
     expect(html).toContain(LAST15_HS.pendingNote);
+    expect(html).toContain('href="https://www.amazon.co.jp/dp/B0HXL6T4JF"');
+    expect(html).toContain('¥2,580（税込）');
+    expect(html).not.toContain(L15.soon);
     expect(releasedRun(LAST15_HS)).toBeGreaterThanOrEqual(3);
     const ok = vi.fn(async () => new Response('{}', { status: 200 }));
     await sendReader('a@b.co', '中3', ok as unknown as typeof fetch, LAST15_HS);

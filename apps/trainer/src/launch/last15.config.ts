@@ -92,9 +92,8 @@ export const LAST15: Last15Series = {
   readerApi: READER_API,
 };
 
-/** Dec 24 (Brian): 『高校入試数学 最後の15分、最初の一手。』 第1巻 (in Amazon review). Its QR codes open
- *  lens.beyondculture.ai/; the front page's video section leads to /15hs. Fill in amazonUrl, price and the
- *  chapter links as they come. */
+/** Dec 24 (Brian): 『高校入試数学 最後の15分、最初の一手。』 第1巻 (on Amazon since Dec 24). Its QR codes open
+ *  lens.beyondculture.ai/; the front page's video section leads to /15hs. Fill in the chapter links as they come. */
 export const LAST15_HS: Last15Series = {
   key: 'last15-hs',
   path: '/15hs',
@@ -110,8 +109,8 @@ export const LAST15_HS: Last15Series = {
       kind: '第1巻　解説編・48題',
       title: '高校入試数学 最後の15分、最初の一手。',
       subtitle: '合否を分ける最後の大問を、白紙にしない48題',
-      amazonUrl: '',
-      price: null,
+      amazonUrl: 'https://www.amazon.co.jp/dp/B0HXL6T4JF',
+      price: 2580,
       cover: '/books/last15-hs-1.jpg',
     },
   ],
