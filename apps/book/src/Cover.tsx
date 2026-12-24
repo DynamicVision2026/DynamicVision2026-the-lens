@@ -4,7 +4,7 @@
 // Amazon thumbnail, the first example seen through a lens, and the book's 8 lenses as coloured chips. The cover is printed in colour by KDP even for a B&W interior.
 import { renderToStaticMarkup } from 'react-dom/server';
 import { LensIcon, lensColor, type Tokens } from '@lens/scenes';
-import { BACK_QR_URL, COPY, SITE_URL, sentences, titleLines } from './copy';
+import { BACK_QR_URL, CONTACT_EMAIL, COPY, SITE_URL, sentences, titleLines } from './copy';
 import { renderFigure } from './figure';
 import type { BookPlan } from './plan';
 import { printPalette } from './print';
@@ -245,6 +245,8 @@ export function Cover({ bundle, plan, g }: { bundle: BookBundle; plan: BookPlan;
             {COPY.backQrCaption}
             <br />
             <span className="url">{SITE_URL}</span>
+            <br />
+            {COPY.contact}：<span className="url">{CONTACT_EMAIL}</span>
           </div>
         </div>
         <div className="pub">

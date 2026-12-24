@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { answerText, LensIcon, lensColor, type LensCard, type LensOrDirect, type Tokens } from '@lens/scenes';
 import type { CSSProperties } from 'react';
 import { coverStyle } from './Cover';
-import { bookTime, colophonDate, COPY, paragraphs, titleLines } from './copy';
+import { bookTime, colophonDate, CONTACT_EMAIL, COPY, paragraphs, titleLines } from './copy';
 import { isGraph, renderFigure, type FigureMoment, type FigureOpts } from './figure';
 import { MathText } from './nobreak';
 import { answerOf, lensName, solvingLens, type BookPlan, type ChapterPlan, type Page, type Problem } from './plan';
@@ -442,6 +442,8 @@ function PageBody({ ctx, page }: { ctx: Ctx; page: Page }) {
               <dd>{book.author_ja}</dd>
               <dt>{COPY.publisher}</dt>
               <dd>{book.publisher_ja}</dd>
+              <dt>{COPY.contact}</dt>
+              <dd>{CONTACT_EMAIL}</dd>
             </dl>
             <div>{COPY.copyright}</div>
           </div>
