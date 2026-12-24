@@ -78,11 +78,14 @@ describe('最後の15分 series (Dec 12)', () => {
     expect(html).toContain('第1章：放物線と面積');
     expect(html).toContain('第12章：水・回転体・円すいと球');
     expect(html).toContain('>中3<');
-    expect(html).toContain(LAST15_HS.pendingNote);
+    // All 12 videos are in (Dec 24), so the 「順次公開」 note and labels are gone.
+    expect(html).not.toContain(LAST15_HS.pendingNote);
+    expect(html).not.toContain('順次公開');
     expect(html).toContain('href="https://www.amazon.co.jp/dp/B0HXL6T4JF"');
     expect(html).toContain('¥2,580（税込）');
     expect(html).not.toContain(L15.soon);
-    expect(releasedRun(LAST15_HS)).toBeGreaterThanOrEqual(3);
+    expect(releasedRun(LAST15_HS)).toBe(12);
+    expect(new Set(LAST15_HS.chapters.map((c) => youtubeId(c.youtube))).size).toBe(12);
     const ok = vi.fn(async () => new Response('{}', { status: 200 }));
     await sendReader('a@b.co', '中3', ok as unknown as typeof fetch, LAST15_HS);
     const [, init] = ok.mock.calls[0] as unknown as [string, RequestInit];
