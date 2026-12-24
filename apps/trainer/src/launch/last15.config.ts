@@ -93,7 +93,7 @@ export const LAST15: Last15Series = {
 };
 
 /** Dec 24 (Brian): 『高校入試数学 最後の15分、最初の一手。』 第1巻 (on Amazon since Dec 24). Its QR codes open
- *  lens.beyondculture.ai/; the front page's video section leads to /15hs. Fill in the chapter links as they come. */
+ *  lens.beyondculture.ai/; the front page's video section leads to /15hs. All 12 chapter videos are in. */
 export const LAST15_HS: Last15Series = {
   key: 'last15-hs',
   path: '/15hs',
@@ -119,14 +119,14 @@ export const LAST15_HS: Last15Series = {
     { title: '一次関数の利用と動く点', youtube: 'https://youtu.be/NfzhYoVAPYY' },
     { title: '規則性と確率', youtube: 'https://youtu.be/32Cn5axH-6c' },
     { title: '円と角度・相似', youtube: 'https://youtu.be/n1CEUcg3nUM' },
-    { title: '四角形と折り返しの相似', youtube: '' },
-    { title: '合同の証明から長さへ', youtube: '' },
-    { title: '面積比', youtube: '' },
-    { title: '三平方と円・おうぎ形', youtube: '' },
-    { title: '立体の体積・底面の選び直し', youtube: '' },
-    { title: '空間の三平方と動く点', youtube: '' },
-    { title: '立体の切断と最短距離', youtube: '' },
-    { title: '水・回転体・円すいと球', youtube: '' },
+    { title: '四角形と折り返しの相似', youtube: 'https://youtu.be/T960jtm7TSo' },
+    { title: '合同の証明から長さへ', youtube: 'https://youtu.be/hMrch-c5FPg' },
+    { title: '面積比', youtube: 'https://youtu.be/Qlo_XzaSm84' },
+    { title: '三平方と円・おうぎ形', youtube: 'https://youtu.be/mIxs2XWZDig' },
+    { title: '立体の体積・底面の選び直し', youtube: 'https://youtu.be/bKuiAp7RnTc' },
+    { title: '空間の三平方と動く点', youtube: 'https://youtu.be/5tEPdI4xee8' },
+    { title: '立体の切断と最短距離', youtube: 'https://youtu.be/OJJVgnUILRA' },
+    { title: '水・回転体・円すいと球', youtube: 'https://youtu.be/ox9fFXEDrdA' },
   ],
   readerApi: READER_API,
 };
