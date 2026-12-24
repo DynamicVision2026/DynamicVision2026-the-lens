@@ -117,7 +117,7 @@ export const LAST15_HS: Last15Series = {
   ],
   chapters: [
     { title: '放物線と面積', youtube: 'https://youtu.be/g8L5xIrc9lA' },
-    { title: '一次関数の利用と動く点', youtube: '' },
+    { title: '一次関数の利用と動く点', youtube: 'https://youtu.be/NfzhYoVAPYY' },
     { title: '規則性と確率', youtube: '' },
     { title: '円と角度・相似', youtube: '' },
     { title: '四角形と折り返しの相似', youtube: '' },
