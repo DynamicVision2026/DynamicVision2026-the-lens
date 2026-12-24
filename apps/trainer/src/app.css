@@ -2824,3 +2824,129 @@ html[data-theme='course'] body {
   flex-wrap: wrap;
   gap: 12px;
 }
+
+/* Dec 24: free video lessons right under the hero — one tile per book series (every book QR opens /). */
+.hm-hero .hm-video-btn {
+  font-size: 17px;
+  font-weight: 900;
+}
+.hm-videos {
+  margin-top: 28px;
+  background: var(--l-navy);
+  color: var(--l-card);
+}
+.hm-videos .lp2-wrap {
+  padding-top: 36px;
+  padding-bottom: 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+.hm-videos .badge {
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--l-navy);
+  background: var(--l-accent);
+  border-radius: 999px;
+  padding: 4px 12px;
+}
+.hm-videos h2 {
+  font-size: clamp(22px, 3.4vw, 34px);
+  line-height: 1.4;
+  font-weight: 900;
+}
+.hm-videos .lead {
+  color: var(--l-on-navy);
+  line-height: 1.8;
+  max-width: 760px;
+}
+.hm-vtiles {
+  margin-top: 8px;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  gap: 20px;
+}
+.hm-vtile {
+  display: grid;
+  grid-template-columns: 130px 1fr;
+  gap: 20px;
+  align-items: center;
+  padding: 20px;
+  border-radius: 20px;
+  background: var(--l-card);
+  color: var(--l-text);
+  text-decoration: none;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.hm-vtile:hover,
+.hm-vtile:focus-visible {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 36px -22px color-mix(in srgb, var(--l-card) 40%, transparent);
+}
+.hm-vtile img {
+  width: 130px;
+  height: auto;
+  aspect-ratio: 182 / 257;
+  object-fit: cover;
+  border-radius: 4px;
+  box-shadow: 0 12px 22px -12px color-mix(in srgb, var(--l-navy) 70%, transparent);
+}
+.hm-vtile .body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+.hm-vtile .exam {
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--l-navy);
+}
+.hm-vtile strong {
+  font-size: 19px;
+  line-height: 1.4;
+  font-weight: 900;
+}
+.hm-vtile .status {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--l-muted);
+}
+.hm-vtile .cta {
+  margin-top: 4px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 10px 22px;
+  border-radius: 999px;
+  background: var(--l-accent);
+  color: var(--l-navy);
+  font-size: 17px;
+  font-weight: 900;
+}
+@media (max-width: 700px) {
+  .hm-vtile {
+    grid-template-columns: 96px 1fr;
+    gap: 14px;
+    padding: 16px;
+  }
+  .hm-vtile img {
+    width: 96px;
+  }
+  .hm-vtile strong {
+    font-size: 16px;
+  }
+  .hm-vtile .cta {
+    font-size: 15px;
+    padding: 10px 16px;
+  }
+  .hm-hero .lp2-ctas .lp2-btn {
+    width: 100%;
+    box-sizing: border-box;
+    justify-content: center;
+    text-align: center;
+  }
+}

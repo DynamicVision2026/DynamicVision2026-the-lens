@@ -12,6 +12,7 @@ import { BookVisit, Redirect } from './launch/BookVisit';
 import { External, GoPreorder, Landing, Privacy, Thanks } from './launch/Landing';
 import { Home, LENS_ANCHORS } from './launch/Home';
 import { Last15Page } from './launch/Last15';
+import { LAST15_HS } from './launch/last15.config';
 import { Open } from './launch/Open';
 import { TrialStart } from './launch/Trial';
 import { usePath } from './launch/navigate';
@@ -72,6 +73,8 @@ export function App() {
   // WO-024: the order email's access link.
   // Dec 12: the 最後の15分 readers' page (12 chapter videos after an email).
   if (/^\/(15|last15)\/?$/.test(path)) return <Last15Page />;
+  // Dec 24: 高校入試数学 最後の15分 readers' page.
+  if (/^\/(15hs|last15-hs)\/?$/.test(path)) return <Last15Page series={LAST15_HS} />;
   if (path === '/open') return <Open />;
   if (path === '/privacy') return <Privacy />;
   if (path === '/external') return <External />;

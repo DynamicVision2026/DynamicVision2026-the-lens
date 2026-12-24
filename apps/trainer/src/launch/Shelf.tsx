@@ -6,7 +6,7 @@ import { loadBundle } from '@lens/scenes';
 import { LAUNCH } from '../launch.config';
 import { track } from './analytics';
 import { bookUrl, passBook } from './BookLink';
-import { LAST15 } from './last15.config';
+import { LAST15, LAST15_HS } from './last15.config';
 
 /** Other Amazon books (not from the course catalog). Cover: add the image to public/books/ and set its path. */
 export const OTHER_BOOKS = [
@@ -21,7 +21,7 @@ export const OTHER_BOOKS = [
 
 export const SHELF = {
   title: '講座と本',
-  lead: '本をお持ちの方は、その本の表紙をタップしてください。『最後の15分、最初の一手。』の12章の動画授業は、本のカードからひらけます。',
+  lead: '本をお持ちの方は、その本の表紙をタップしてください。『最後の15分、最初の一手。』（中学受験算数・高校入試数学）の動画授業は、本のカードからもひらけます。',
   app: {
     label: 'Webアプリ講座',
     title: '視点レンズ',
@@ -69,6 +69,20 @@ export function shelfCards(): ShelfCard[] {
       typo: { top: '中学受験算数', title: i === 0 ? ['最後の15分、', '最初の一手。'] : ['最後の15分、', '最初の一手。', '実践100題'], foot: i === 0 ? '解説編・48題' : '黄金の下書きトレーニング帳', tone: i === 0 ? 'navy' : 'paper' },
     }),
   );
+  // Dec 24: 高校入試数学 最後の15分 第1巻 — opens its chapter videos (/15hs).
+  for (const b of LAST15_HS.books)
+    cards.push({
+      id: b.id,
+      href: LAST15_HS.path,
+      external: false,
+      label: `高校入試数学・${b.kind}`,
+      title: b.title,
+      sub: b.subtitle,
+      price: b.price ?? undefined,
+      cta: SHELF.videos,
+      badge: b.amazonUrl ? SHELF.newBadge : SHELF.soonBadge,
+      cover: b.cover,
+    });
   cards.push({
     id: 'lens-app',
     href: '/lens',

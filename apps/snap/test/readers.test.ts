@@ -34,6 +34,11 @@ describe("/api/reader (最後の15分 readers, from lens.beyondculture.ai/15)", 
     expect((await stats.total()).reader).toBe(1);
   });
 
+  it("accepts the 高校入試数学 book (last15-hs) with its grades", async () => {
+    const { api } = setup();
+    expect((await api.request("/reader", post({ email: "chu3@example.jp", book: "last15-hs", grade: "中3", src: "book" }))).status).toBe(200);
+  });
+
   it("refuses other sites, bad input, and an unconfigured server", async () => {
     const { api } = setup();
     expect((await api.request("/reader", post({ email: "a@b.co", book: "last15" }, "https://evil.example"))).status).toBe(403);
