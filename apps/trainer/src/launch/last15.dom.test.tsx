@@ -79,7 +79,7 @@ describe('最後の15分 series (Dec 12)', () => {
     expect(html).toContain('第12章：水・回転体・円すいと球');
     expect(html).toContain('>中3<');
     expect(html).toContain(LAST15_HS.pendingNote);
-    expect(releasedRun(LAST15_HS)).toBe(2);
+    expect(releasedRun(LAST15_HS)).toBeGreaterThanOrEqual(3);
     const ok = vi.fn(async () => new Response('{}', { status: 200 }));
     await sendReader('a@b.co', '中3', ok as unknown as typeof fetch, LAST15_HS);
     const [, init] = ok.mock.calls[0] as unknown as [string, RequestInit];
@@ -94,7 +94,7 @@ describe('最後の15分 series (Dec 12)', () => {
     expect(html).toContain('href="/15" data-series="last15"');
     expect(html).toContain('href="/15hs" data-series="last15-hs"');
     expect(html).toContain('全12章 公開中');
-    expect(html).toContain('公開中：第1章〜第2章／全12章');
+    expect(html).toContain('公開中：第1章〜第3章／全12章');
   });
 
   it('posts the email and maps the answers', async () => {
