@@ -45,7 +45,7 @@ describe('paperback link (WO-026 §5)', () => {
       expect(html).toContain(`src="/books/${id}.jpg"`);
       expect(html).toContain(`href="https://www.amazon.co.jp/dp/${asin}" data-card="${id}" target="_blank" rel="noopener"`);
     }
-    expect(html.split('¥2,580（税込）').length - 1).toBe(4); // the 3 視点レンズ books + 最後の15分 第1巻
+    expect(html.split('¥2,580（税込）').length - 1).toBe(5); // the 3 視点レンズ books + 最後の15分 第1巻 (中学受験算数, 高校入試数学)
   });
 
   it('shelf: a 視点レンズ book not yet live gets no card', async () => {
