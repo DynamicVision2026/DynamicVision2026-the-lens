@@ -26,8 +26,33 @@ export interface Last15Chapter {
   youtube: string;
 }
 
-export const LAST15 = {
+export interface Last15Series {
+  /** Sent with the reader's email (the server's READER_BOOKS). */
+  key: 'last15' | 'last15-hs';
+  path: string;
+  /** Short exam label, e.g. 中学受験算数. */
+  exam: string;
+  series: string;
+  pageLead: string;
+  pendingNote: string;
+  grades: readonly string[];
+  gradeLabel: string;
+  books: Last15Book[];
+  chapters: Last15Chapter[];
+  readerApi: string;
+}
+
+const READER_API = (import.meta.env?.VITE_READER_API as string | undefined) || 'https://tsumazuki.beyondculture.ai/api/reader';
+
+export const LAST15: Last15Series = {
+  key: 'last15',
+  path: '/15',
+  exam: '中学受験算数',
   series: '中学受験算数　最後の15分、最初の一手。',
+  pageLead: '『中学受験算数 最後の15分、最初の一手。』の各章を、動画で解説します。本を開いて、同じ問題を見ながらご覧ください。',
+  pendingNote: '動画は順次公開しています。1月25日までに全12章がそろいます。',
+  grades: ['小3以下', '小4', '小5', '小6', '中学生以上', '保護者・先生'],
+  gradeLabel: 'お子さまの学年（任意）',
   books: [
     {
       id: 'last15-1',
@@ -64,8 +89,57 @@ export const LAST15 = {
     { title: '立体の切断と体積', youtube: 'https://youtu.be/pEsLk5mizXw' },
   ] as Last15Chapter[],
   /** Where the reader's email goes (the つまずきマップ server; it accepts posts from lens.beyondculture.ai only). */
-  readerApi: (import.meta.env?.VITE_READER_API as string | undefined) || 'https://tsumazuki.beyondculture.ai/api/reader',
+  readerApi: READER_API,
 };
+
+/** Dec 24 (Brian): 『高校入試数学 最後の15分、最初の一手。』 第1巻 (in Amazon review). Its QR codes open
+ *  lens.beyondculture.ai/; the front page's video section leads to /15hs. Fill in amazonUrl, price and the
+ *  chapter links as they come. */
+export const LAST15_HS: Last15Series = {
+  key: 'last15-hs',
+  path: '/15hs',
+  exam: '高校入試数学',
+  series: '高校入試数学　最後の15分、最初の一手。',
+  pageLead: '『高校入試数学 最後の15分、最初の一手。』の各章を、動画で解説します。本を開いて、同じ問題を見ながらご覧ください。',
+  pendingNote: '動画は順次公開しています。公開した章から、このページでご覧いただけます。',
+  grades: ['中1', '中2', '中3', '高校生以上', '保護者・先生'],
+  gradeLabel: '学年（任意）',
+  books: [
+    {
+      id: 'last15-hs-1',
+      kind: '第1巻　解説編・48題',
+      title: '高校入試数学 最後の15分、最初の一手。',
+      subtitle: '合否を分ける最後の大問を、白紙にしない48題',
+      amazonUrl: '',
+      price: null,
+      cover: '/books/last15-hs-1.jpg',
+    },
+  ],
+  chapters: [
+    { title: '放物線と面積', youtube: 'https://youtu.be/g8L5xIrc9lA' },
+    { title: '一次関数の利用と動く点', youtube: 'https://youtu.be/NfzhYoVAPYY' },
+    { title: '規則性と確率', youtube: '' },
+    { title: '円と角度・相似', youtube: '' },
+    { title: '四角形と折り返しの相似', youtube: '' },
+    { title: '合同の証明から長さへ', youtube: '' },
+    { title: '面積比', youtube: '' },
+    { title: '三平方と円・おうぎ形', youtube: '' },
+    { title: '立体の体積・底面の選び直し', youtube: '' },
+    { title: '空間の三平方と動く点', youtube: '' },
+    { title: '立体の切断と最短距離', youtube: '' },
+    { title: '水・回転体・円すいと球', youtube: '' },
+  ],
+  readerApi: READER_API,
+};
+
+export const LAST15_SERIES = [LAST15, LAST15_HS];
+
+/** Released chapters in a row from 第1章. */
+export function releasedRun(s: Last15Series): number {
+  let n = 0;
+  while (n < s.chapters.length && youtubeId(s.chapters[n]!.youtube)) n += 1;
+  return n;
+}
 
 /** A YouTube video ID from an ID or any youtube.com / youtu.be link; null when empty or unrecognised. */
 export function youtubeId(v: string): string | null {
@@ -76,14 +150,14 @@ export function youtubeId(v: string): string | null {
   return m ? m[1]! : null;
 }
 
-export const anyLast15Video = () => LAST15.chapters.some((c) => youtubeId(c.youtube));
-export const allLast15Videos = () => LAST15.chapters.every((c) => youtubeId(c.youtube));
+export const anyLast15Video = (s: Last15Series = LAST15) => s.chapters.some((c) => youtubeId(c.youtube));
+export const allLast15Videos = (s: Last15Series = LAST15) => s.chapters.every((c) => youtubeId(c.youtube));
 
 
 const UNLOCK_KEY = 'lens.v1.last15';
 let unlockedMemory = false;
 
-/** True once this device has left an email on /15 (kept in the browser; a soft lock). */
+/** True once this device has left an email on /15 or /15hs (one email opens both series; a soft lock). */
 export function last15Unlocked(): boolean {
   try {
     if (window.localStorage.getItem(UNLOCK_KEY) === '1') return true;

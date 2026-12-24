@@ -7,9 +7,9 @@ import { normalizeSrc } from "../src/lib/attribution";
  * server, so its form posts here (CORS, allowed origins only). Kept in their own list, apart from the
  * つまずきマップ waitlist; the founder downloads it from /admin (readers.csv).
  */
-export const READER_BOOKS = ["last15"] as const;
+export const READER_BOOKS = ["last15", "last15-hs"] as const;
 /** The form's 学年 choices (optional). */
-export const READER_GRADES = ["小3以下", "小4", "小5", "小6", "中学生以上", "保護者・先生"] as const;
+export const READER_GRADES = ["小3以下", "小4", "小5", "小6", "中学生以上", "中1", "中2", "中3", "高校生以上", "保護者・先生"] as const;
 
 export const ReaderSchema = z.object({
   email: z.string().trim().min(1).max(254).email(),

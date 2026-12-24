@@ -7,7 +7,7 @@ import { Home } from './Home';
 import { Landing } from './Landing';
 import { Last15Page, sendReader } from './Last15';
 import { OTHER_BOOKS, SHELF, Shelf } from './Shelf';
-import { L15, LAST15, last15Unlocked, youtubeId } from './last15.config';
+import { L15, LAST15, LAST15_HS, last15Unlocked, releasedRun, youtubeId } from './last15.config';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -36,7 +36,7 @@ describe('最後の15分 series (Dec 12)', () => {
     expect(html).toContain('href="mailto:info@beyondculture.ai?subject=');
     expect(html).not.toContain('<form');
     const ids = [...html.matchAll(/class="sh-card[^"]*" href="[^"]*" data-card="([^"]+)"/g)].map((m) => m[1]);
-    expect(ids).toEqual(['last15-1', 'last15-2', 'lens-app', 'lens-book-chugaku-1', 'lens-book-koukou-1', 'lens-book-daigaku-1', 'wariai-100']);
+    expect(ids).toEqual(['last15-1', 'last15-2', 'last15-hs-1', 'lens-app', 'lens-book-chugaku-1', 'lens-book-koukou-1', 'lens-book-daigaku-1', 'wariai-100']);
   });
 
   it('the course page (/lens) no longer repeats the shelf', () => {
@@ -70,6 +70,31 @@ describe('最後の15分 series (Dec 12)', () => {
     const html = renderToStaticMarkup(<Shelf />);
     expect(html).toContain('¥2,580（税込）');
     expect(html).toContain('¥1,650（税込）');
+  });
+
+  it('高校入試数学 (/15hs): its own 12 chapters, 第1章 video in, sent with its book key and grades', async () => {
+    const html = renderToStaticMarkup(<Last15Page series={LAST15_HS} />);
+    expect(html).toContain(LAST15_HS.series);
+    expect(html).toContain('第1章：放物線と面積');
+    expect(html).toContain('第12章：水・回転体・円すいと球');
+    expect(html).toContain('>中3<');
+    expect(html).toContain(LAST15_HS.pendingNote);
+    expect(releasedRun(LAST15_HS)).toBe(2);
+    const ok = vi.fn(async () => new Response('{}', { status: 200 }));
+    await sendReader('a@b.co', '中3', ok as unknown as typeof fetch, LAST15_HS);
+    const [, init] = ok.mock.calls[0] as unknown as [string, RequestInit];
+    expect(JSON.parse(init.body as string)).toMatchObject({ book: 'last15-hs', grade: '中3' });
+  });
+
+  it('the front page leads QR readers to the videos: hero button → a tile per book series under the hero', () => {
+    const html = renderToStaticMarkup(<Home />);
+    expect(html).toContain('href="#videos"');
+    expect(html.indexOf('id="videos"')).toBeGreaterThan(html.indexOf('hm-hero'));
+    expect(html.indexOf('id="videos"')).toBeLessThan(html.indexOf('id="shelf"'));
+    expect(html).toContain('href="/15" data-series="last15"');
+    expect(html).toContain('href="/15hs" data-series="last15-hs"');
+    expect(html).toContain('全12章 公開中');
+    expect(html).toContain('公開中：第1章〜第2章／全12章');
   });
 
   it('posts the email and maps the answers', async () => {
@@ -108,7 +133,7 @@ describe('最後の15分 series (Dec 12)', () => {
       input.dispatchEvent(new Event('input', { bubbles: true }));
     });
     await act(async () => (el.querySelector('form') as HTMLFormElement).requestSubmit());
-    expect(send).toHaveBeenCalledWith('parent@example.com', '');
+    expect(send).toHaveBeenCalledWith('parent@example.com', '', fetch, LAST15);
     expect(el.querySelector('form')).toBeNull();
     expect(el.querySelector('.l15-chapters.locked')).toBeNull();
     expect(last15Unlocked()).toBe(true);

@@ -3,6 +3,7 @@
 // The 視点レンズ course page moved to /lens. Japanese only (the books are Japanese).
 import { LAUNCH } from '../launch.config';
 import { Logo, PAGE_VARS, useLandingFont } from './Landing';
+import { LAST15_SERIES, releasedRun, type Last15Series } from './last15.config';
 import { Shelf } from './Shelf';
 
 export const HOME = {
@@ -13,8 +14,16 @@ export const HOME = {
   h1: ['迷う時間を削る。', 'その分を、見直しと次の1問へ。'] as const,
   sub: 'Webで学ぶ講座「視点レンズ」と、Amazonで買える紙の本。問題を見たとき、どこから手をつけるか——その「最初の一手」を選ぶ力を育てます。',
   honesty: '点数は約束しません。時間は、測ってお見せします。',
+  toVideos: '▶ 本の動画授業を見る（無料）',
   toShelf: '本をお持ちの方',
   toCourse: '講座「視点レンズ」を見る',
+  videos: {
+    badge: '無料・ダウンロード不要・メール登録だけ',
+    title: '本をお持ちの方へ　動画授業（無料）',
+    lead: 'お持ちの本をえらんでください。各章の解説動画を、スマホでもパソコンでも見られます。本を開いて、同じ問題を見ながらどうぞ。',
+    status: (n: number, total: number) => (n >= total ? `全${total}章 公開中` : n === 0 ? `全${total}章 順次公開` : n === 1 ? `公開中：第1章／全${total}章` : `公開中：第1章〜第${n}章／全${total}章`),
+    cta: '▶ 動画を見る（無料）',
+  },
   company: {
     title: '運営会社',
     rows: [
@@ -71,7 +80,10 @@ export function Home() {
           </h1>
           <p className="sub">{HOME.sub}</p>
           <div className="lp2-ctas">
-            <a className="lp2-btn solid" href="#shelf">
+            <a className="lp2-btn solid hm-video-btn" href="#videos">
+              {HOME.toVideos}
+            </a>
+            <a className="lp2-btn outline" href="#shelf">
               {HOME.toShelf}
             </a>
             <a className="lp2-btn outline" href="/lens">
@@ -80,6 +92,8 @@ export function Home() {
           </div>
           <p className="note">{HOME.honesty}</p>
         </section>
+
+        <VideoSection />
 
         <Shelf />
 
@@ -138,6 +152,42 @@ export function Home() {
         </div>
       </footer>
     </div>
+  );
+}
+
+/** Dec 24 (Brian): every book QR opens this page, so the free video lessons sit right under the hero, one big
+ *  tile per book series; a reader picks their book in one tap. */
+function VideoTile({ s }: { s: Last15Series }) {
+  const book = s.books[0]!;
+  const total = s.chapters.length;
+  return (
+    <a className="hm-vtile" href={s.path} data-series={s.key}>
+      <img src={book.cover} alt={book.title} width={180} height={254} loading="lazy" />
+      <span className="body">
+        <span className="exam">{s.exam}</span>
+        <strong>最後の15分、最初の一手。</strong>
+        <span className="status">{HOME.videos.status(releasedRun(s), total)}</span>
+        <span className="cta">{HOME.videos.cta}</span>
+      </span>
+    </a>
+  );
+}
+
+export function VideoSection() {
+  const v = HOME.videos;
+  return (
+    <section className="hm-videos" id="videos">
+      <div className="lp2-wrap">
+        <span className="badge">{v.badge}</span>
+        <h2>{v.title}</h2>
+        <p className="lead">{v.lead}</p>
+        <div className="hm-vtiles">
+          {LAST15_SERIES.map((s) => (
+            <VideoTile key={s.key} s={s} />
+          ))}
+        </div>
+      </div>
+    </section>
   );
 }
 

@@ -3,7 +3,7 @@
 import { useState, type CSSProperties, type FormEvent } from 'react';
 import { rememberedSrc, track } from './analytics';
 import { Footer, PAGE_VARS } from './Landing';
-import { L15, LAST15, READER_GRADES, allLast15Videos, last15Unlocked, rememberLast15Unlock, youtubeId, type Last15Book } from './last15.config';
+import { L15, LAST15, allLast15Videos, last15Unlocked, rememberLast15Unlock, youtubeId, type Last15Book, type Last15Series } from './last15.config';
 
 /** The book's cover: the image once added, else a typographic cover in the series' colours. */
 function Cover({ book, n }: { book: Last15Book; n: number }) {
@@ -46,12 +46,12 @@ function BookCard({ book, n }: { book: Last15Book; n: number }) {
 type FormState = 'idle' | 'sending' | 'bad' | 'failed' | 'busy';
 
 /** POST the reader's email; true when stored. */
-export async function sendReader(email: string, grade: string, fetcher: typeof fetch = fetch): Promise<'ok' | 'bad' | 'busy' | 'failed'> {
+export async function sendReader(email: string, grade: string, fetcher: typeof fetch = fetch, series: Last15Series = LAST15): Promise<'ok' | 'bad' | 'busy' | 'failed'> {
   try {
-    const res = await fetcher(LAST15.readerApi, {
+    const res = await fetcher(series.readerApi, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, book: 'last15', ...(grade ? { grade } : {}), src: rememberedSrc() ?? undefined }),
+      body: JSON.stringify({ email, book: series.key, ...(grade ? { grade } : {}), src: rememberedSrc() ?? undefined }),
     });
     if (res.ok) return 'ok';
     if (res.status === 400) return 'bad';
@@ -88,8 +88,9 @@ function Video({ id, title }: { id: string; title: string }) {
   );
 }
 
-/** /15: the readers' page. */
-export function Last15Page({ send = sendReader }: { send?: typeof sendReader }) {
+/** /15 and /15hs: the readers' page of a series. */
+export function Last15Page({ send = sendReader, series = LAST15 }: { send?: typeof sendReader; series?: Last15Series }) {
+  const S = series;
   const [unlocked, setUnlocked] = useState(last15Unlocked);
   const [email, setEmail] = useState('');
   const [grade, setGrade] = useState('');
@@ -99,10 +100,10 @@ export function Last15Page({ send = sendReader }: { send?: typeof sendReader }) 
     e.preventDefault();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return setState('bad');
     setState('sending');
-    const r = await send(email.trim(), grade);
+    const r = await send(email.trim(), grade, fetch, S);
     if (r === 'ok') {
       rememberLast15Unlock();
-      track({ name: 'reader_signup', params: { book: 'last15' } });
+      track({ name: 'reader_signup', params: { book: S.key } });
       setUnlocked(true);
       setState('idle');
     } else setState(r);
@@ -118,9 +119,9 @@ export function Last15Page({ send = sendReader }: { send?: typeof sendReader }) 
       </header>
       <main>
         <section className="lp2-wrap lp2-section l15-head">
-          <p className="eyebrow">{LAST15.series}</p>
+          <p className="eyebrow">{S.series}</p>
           <h1>{L15.pageTitle}</h1>
-          <p className="lead">{L15.pageLead}</p>
+          <p className="lead">{S.pageLead}</p>
         </section>
 
         {!unlocked ? (
@@ -133,10 +134,10 @@ export function Last15Page({ send = sendReader }: { send?: typeof sendReader }) 
                 <input type="email" name="email" autoComplete="email" inputMode="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
               </label>
               <label>
-                <span>{L15.gradeLabel}</span>
+                <span>{S.gradeLabel}</span>
                 <select name="grade" value={grade} onChange={(e) => setGrade(e.target.value)}>
                   <option value="">{L15.gradeNone}</option>
-                  {READER_GRADES.map((g) => (
+                  {S.grades.map((g) => (
                     <option key={g} value={g}>
                       {g}
                     </option>
@@ -158,9 +159,9 @@ export function Last15Page({ send = sendReader }: { send?: typeof sendReader }) 
 
         <section className="lp2-wrap lp2-section" id="chapters">
           <h2>{L15.chaptersTitle}</h2>
-          {!allLast15Videos() && <p className="note">{L15.pendingNote}</p>}
+          {!allLast15Videos(S) && <p className="note">{S.pendingNote}</p>}
           <ol className={`l15-chapters${unlocked ? '' : ' locked'}`}>
-            {LAST15.chapters.map((c, i) => {
+            {S.chapters.map((c, i) => {
               const id = youtubeId(c.youtube);
               const label = `${L15.chapter(i + 1)}${c.title ? `：${c.title}` : ''}`;
               return (
@@ -179,7 +180,7 @@ export function Last15Page({ send = sendReader }: { send?: typeof sendReader }) 
         <section className="lp2-wrap lp2-section last">
           <h2>{L15.booksTitle}</h2>
           <div className="l15-books on-light">
-            {LAST15.books.map((b, i) => (
+            {S.books.map((b, i) => (
               <BookCard key={b.id} book={b} n={i + 1} />
             ))}
           </div>
