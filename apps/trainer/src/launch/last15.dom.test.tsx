@@ -3,7 +3,7 @@ import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Home } from './Home';
+import { HOME, Home } from './Home';
 import { Landing } from './Landing';
 import { Last15Page, sendReader } from './Last15';
 import { OTHER_BOOKS, SHELF, Shelf } from './Shelf';
@@ -94,7 +94,7 @@ describe('最後の15分 series (Dec 12)', () => {
     expect(html).toContain('href="/15" data-series="last15"');
     expect(html).toContain('href="/15hs" data-series="last15-hs"');
     expect(html).toContain('全12章 公開中');
-    expect(html).toContain('公開中：第1章〜第3章／全12章');
+    expect(html).toContain(HOME.videos.status(releasedRun(LAST15_HS), 12));
   });
 
   it('posts the email and maps the answers', async () => {
