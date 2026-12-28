@@ -21,6 +21,7 @@ import { TANK_FRAMES, TankShort } from "./last15/TankShort";
 import { NEWTON_FRAMES, NewtonShort } from "./last15/NewtonShort";
 import { CORNER_FRAMES, CornerShort } from "./last15/CornerShort";
 import { COOKIE_FRAMES, CookieShort } from "./last15/CookieShort";
+import { CAT_FRAMES, CatShort } from "./last15/CatShort";
 import { ENMA_FRAMES, EnmaShort } from "./last15/EnmaShort";
 import { ROBO_FRAMES, RoboShort } from "./last15/RoboShort";
 import { UFO_FRAMES, UfoShort } from "./last15/UfoShort";
@@ -48,6 +49,7 @@ export function Root() {
       <Composition id="Last15Ufo" component={UfoShort} durationInFrames={UFO_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="Last15Robo" component={RoboShort} durationInFrames={ROBO_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="Last15Enma" component={EnmaShort} durationInFrames={ENMA_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="Last15Cat" component={CatShort} durationInFrames={CAT_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="Last15Cookie" component={CookieShort} durationInFrames={COOKIE_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="Last15Newton" component={NewtonShort} durationInFrames={NEWTON_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="Last15Tank" component={TankShort} durationInFrames={TANK_FRAMES} fps={30} width={1080} height={1920} />

@@ -62,11 +62,11 @@ function Enma({ x = 540, y = 700, k = 1, mood = "angry", slam = 0 }: { x?: numbe
   </g>;
 }
 /** the examinee: an egg with a 必勝 headband */
-function Egg({ x, y, k = 1, mood = "fear", rot = 0, red = 0 }: { x: number; y: number; k?: number; mood?: "fear" | "smug" | "burn" | "happy"; rot?: number; red?: number }) {
+export function Egg({ x, y, k = 1, mood = "fear", rot = 0, red = 0 }: { x: number; y: number; k?: number; mood?: "fear" | "smug" | "burn" | "happy"; rot?: number; red?: number }) {
   const f = useCurrentFrame(), j = mood === "fear" ? Math.sin(f * 2.6) * 4 : 0;
   return <g transform={`translate(${x + j} ${y}) rotate(${rot}) scale(${k})`} stroke={INK} strokeWidth={9} strokeLinecap="round" strokeLinejoin="round">
     <path d="M-34 96 l-8 34 M34 96 l8 34" fill="none" /><path d={mood === "smug" || mood === "happy" ? "M-88 10 L-138 -50 M88 10 L138 -50" : "M-88 20 L-128 66 M88 20 L128 66"} fill="none" />
-    <path d="M0 -124 C74 -124 98 -16 98 24 C98 82 52 108 0 108 C-52 108 -98 82 -98 24 C-98 -16 -74 -124 0 -124 Z" fill={red ? "#ff5a3c" : "#fffdf5"} />
+    <path d="M0 -124 C74 -124 98 -16 98 24 C98 82 52 108 0 108 C-52 108 -98 82 -98 24 C-98 -16 -74 -124 0 -124 Z" fill={red === 2 ? "#2b2422" : red ? "#ff5a3c" : "#fffdf5"} />
     <path d="M-86 -44 C-40 -28 40 -28 86 -44 L78 -76 C40 -62 -40 -62 -78 -76 Z" fill="#fff" stroke={INK} strokeWidth={7} /><circle cy={-50} r={17} fill={RED} stroke="none" /><path d={`M84 -60 L${132 + Math.sin(f / 2) * 6} -78 M84 -56 L${128} ${-40 + Math.sin(f / 2) * 6}`} strokeWidth={9} stroke="#fff" />
     {[-36, 36].map((q) => mood === "smug" ? <path key={q} d={`M${q - 18} 6 Q${q} -14 ${q + 18} 6`} fill="none" /> : mood === "happy" ? <path key={q} d={`M${q - 18} 4 Q${q} -20 ${q + 18} 4`} fill="none" /> : mood === "burn" ? <path key={q} d={`M${q - 16} -10 L${q + 16} 14 M${q + 16} -10 L${q - 16} 14`} fill="none" /> : <g key={q}><circle cx={q} cy={2} r={20} fill="#fff" strokeWidth={6} /><circle cx={q} cy={0} r={6} fill={INK} stroke="none" /></g>)}
     {mood === "smug" || mood === "happy" ? <path d="M-24 34 Q0 66 24 34 Z" fill="#c0202a" strokeWidth={7} /> : <ellipse cy={52} rx={mood === "burn" ? 30 : 16} ry={mood === "burn" ? 34 : 13 + Math.sin(f) * 4} fill="#7a0d18" strokeWidth={7} />}
