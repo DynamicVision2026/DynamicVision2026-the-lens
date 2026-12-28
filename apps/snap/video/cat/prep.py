@@ -14,6 +14,6 @@ def mark(k,g=0):
     global t
     t+=g; T[k]=round(t,3)
 say(1,0); say(2); say(3); mark('wrong',.05); say(4); mark('no',.08); say(5,.05); mark('burn',.02); mark('sim',1.05); say(6); mark('calc',.05); say(7); say(8); mark('q',.1); say(9); mark('cd',.05)
-mark('book',1.7); say(10,.35); mark('end',.08); say(11); t+=1.4; T['total']=round(t,3)
+mark('book',1.7); say(10,.35); mark('end',.08); say(11); t+=2.0; T['total']=round(t,3)
 for i in D: T[f'd{i:02d}']=round(D[i],3)
 json.dump(T,open('cat_t.json','w'),indent=1); print({k:round(v*30) for k,v in T.items() if not(k[0]=='d' and k[1:].isdigit())}, T['total'])

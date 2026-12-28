@@ -1,6 +1,6 @@
 """original funk bed with lasers, a sizzle and a synth cat -> mix.wav"""
 import json,wave,numpy as np
-T=json.load(open('cat_t.json')); SR=48000; N=int((T['total']+.1)*SR); rng=np.random.default_rng(9)
+T=json.load(open('cat_t.json')); SR=48000; N=int(round(T['total']*30)/30*SR); rng=np.random.default_rng(9)
 mus=np.zeros(N); fx=np.zeros(N); vo=np.zeros(N)
 def add(b,s,t,g=1):
     i=int(t*SR)
@@ -61,14 +61,15 @@ t=T['cd'];k=0
 while t<T['book']-.05: add(mus,kick(),t,.8); add(fx,np.sin(2*np.pi*1300*tt(.05))*np.exp(-tt(.05)*70),t,.3); t+=max(.09,.33-k*.03);k+=1
 add(fx,glide(1500,200,.23),T['book'],.25); boom(T['book']+.233,1)
 for o in(0,.1): add(fx,clap(),T['book']+.57+o,.5)
-groove(T['book']+.25,T['total']-.45,128,5)
-add(fx,meow(1.1,.6),T['total']-1.15,.22)
-add(mus,kick(),T['total']-.42,1); add(mus,stab([69,72,76,79],.3),T['total']-.42,.5)
+groove(T['book']+.25,T['total']-.1,128,5)
+add(fx,np.convolve(meow(.95,.6),np.hanning(15)/np.hanning(15).sum(),'same'),T['f11']+T['d11']+.4,.09)
 for i in range(1,12):
     w=wave.open(f'p/f{i:02d}.wav'); x=np.frombuffer(w.readframes(w.getnframes()),np.int16)/32768; x=x/np.sqrt((x[np.abs(x)>.02]**2).mean())*.17
     add(vo,x,T[f'f{i:02d}'])
 env=np.convolve(np.abs(vo),np.ones(4800)/4800,'same'); duck=1-.58*np.clip(env/.05,0,1)
+# hold the bed down through the whole last line, its pause included
+x=np.arange(N)/SR; duck=np.minimum(duck,np.interp(x,[T['f11']-.12,T['f11'],T['f11']+T['d11']+.1,T['f11']+T['d11']+.4],[1,.26,.26,.85]))
 r=lambda x:20*np.log10(np.sqrt((x**2).mean())+1e-9); gm=10**((-22.5-r(mus*duck))/20); gf=10**((-26-r(fx*duck))/20)
 m=vo*1.18+(mus*gm+fx*gf)*duck; print(r(vo),gm,gf)
-m=np.tanh(m*1.15); m[-int(.25*SR):]*=np.linspace(1,0,int(.25*SR))
+m=np.tanh(m*1.15); m[-int(.5*SR):]*=np.cos(np.linspace(0,np.pi/2,int(.5*SR)))**1.5
 with wave.open('mix.wav','wb') as w: w.setparams((2,2,SR,0,'NONE','')); w.writeframes((np.repeat(m[:,None],2,1)*.9*32767).astype(np.int16).tobytes())

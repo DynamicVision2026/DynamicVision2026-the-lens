@@ -61,7 +61,7 @@ function Tako({ hurt = false }: { hurt?: boolean }) {
     <g transform={`translate(${R * 0.34} ${R * 0.36})`}>{[-58, 58].map((x) => <g key={x}><circle cx={x} r={38} fill="#fff" stroke={INK} strokeWidth={8} /><circle cx={x + (hurt ? j : -10)} cy={hurt ? -4 : 8} r={hurt ? 9 : 14} fill={INK} /></g>)}<ellipse cy={74} rx={30} ry={hurt ? 36 + Math.sin(f) * 6 : 16} fill="#7a0d18" stroke={INK} strokeWidth={8} /></g>
   </g>;
 }
-const Beam = ({ to, grow = 1, c = RED, thin = false }: { to: P; grow?: number; c?: string; thin?: boolean }) => { const f = useCurrentFrame(), e = lerp(Pp, to, grow), w = thin ? 0.5 : 1; return <g strokeLinecap="round"><line x1={Pp[0]} y1={Pp[1]} x2={e[0]} y2={e[1]} stroke={c} strokeWidth={(58 + Math.sin(f * 2.1) * 9) * w} opacity={0.35} /><line x1={Pp[0]} y1={Pp[1]} x2={e[0]} y2={e[1]} stroke={c} strokeWidth={30 * w} /><line x1={Pp[0]} y1={Pp[1]} x2={e[0]} y2={e[1]} stroke="#fff" strokeWidth={11 * w} /></g>; };
+const Beam = ({ to, grow = 1, c = RED, thin = false }: { to: P; grow?: number; c?: string; thin?: boolean }) => { const f = useCurrentFrame(), e = lerp(Pp, to, grow), w = thin ? 0.5 : 1; return <g strokeLinecap="round"><line x1={Pp[0]} y1={Pp[1]} x2={e[0]} y2={e[1]} stroke="#ffb3bd" strokeWidth={(54 + Math.sin(f * 2.1) * 7) * w} /><line x1={Pp[0]} y1={Pp[1]} x2={e[0]} y2={e[1]} stroke={c} strokeWidth={30 * w} /><line x1={Pp[0]} y1={Pp[1]} x2={e[0]} y2={e[1]} stroke="#fff" strokeWidth={11 * w} /></g>; };
 const Dot = ({ p, t, dx, dy }: { p: P; t: string; dx: number; dy: number }) => <g><circle cx={p[0]} cy={p[1]} r={15} fill="#fff" stroke={INK} strokeWidth={8} /><Big x={p[0] + dx} y={p[1] + dy} size={62}>{t}</Big></g>;
 const Spark = ({ p }: { p: P }) => { const f = useCurrentFrame(); return <g>{Array.from({ length: 12 }, (_, i) => { const t = (f * 1.4 + i * 5) % 14, a = random(`k${i}-${Math.floor((f * 1.4 + i * 5) / 14)}`) * 6.28; return <circle key={i} cx={p[0] + Math.cos(a) * t * 9} cy={p[1] + Math.sin(a) * t * 9} r={10 - t * 0.6} fill={i % 2 ? YEL : "#fff"} />; })}</g>; };
 /** a label on a segment, offset to one side */
@@ -117,10 +117,10 @@ function Sim() {
 function BookEnd() {
   const f = useCurrentFrame(), a = F("book"), e = F("end"), drop = interpolate(f, [a, a + 7], [-900, 0], { ...clamp, easing: (t) => t * t }), land = a + 7, [kx, ky] = kick(f, land, 26);
   const w = 520, y0 = 590, slap = f >= land + 10 ? pop(f, land + 10, 7) : 0;
-  const paw = (x: number, r: number) => <g transform={`translate(${x} ${y0 + 34 - 140 * (1 - slap)}) rotate(${r})`}><rect x={-62} y={-170} width={124} height={250} rx={62} fill="#ffb02e" stroke={INK} strokeWidth={11} /><path d="M-22 44 l0 30 M22 44 l0 30" stroke={INK} strokeWidth={8} strokeLinecap="round" /></g>;
+  const paw = (x: number, r: number) => <g transform={`translate(${x} ${y0 + 262 - 140 * (1 - slap)}) rotate(${r})`}><rect x={-62} y={-170} width={124} height={250} rx={62} fill="#ffb02e" stroke={INK} strokeWidth={11} /><path d="M-22 44 l0 30 M22 44 l0 30" stroke={INK} strokeWidth={8} strokeLinecap="round" /></g>;
   return <AbsoluteFill><svg width={1080} height={1920} style={{ position: "absolute", left: kx, top: ky }}><Sky a="#ffb02e" b="#ff7ac0" /><Cat x={540 + 74 * 1.3} y={y0 - 170 + drop} k={1.3} mood="smug" glow={false} /></svg>
     <Img src={staticFile("last15/cover_hs1.jpg")} style={{ position: "absolute", left: 540 - w / 2 + kx, top: y0 + ky, width: w, borderRadius: 5, boxShadow: "0 0 0 7px #fff, 0 24px 60px rgba(0,0,0,0.45)" }} />
-    <svg width={1080} height={1920} style={{ position: "absolute", left: kx, top: ky }}>{slap > 0 && <>{paw(252, 8)}{paw(828, -8)}</>}</svg>
+    <svg width={1080} height={1920} style={{ position: "absolute", left: kx, top: ky }}>{slap > 0 && <>{paw(236, -14)}{paw(844, 14)}</>}</svg>
     {f >= e && <div style={{ position: "absolute", left: 0, right: 0, top: 1352, display: "flex", flexDirection: "column", alignItems: "center", gap: 18 }}><div style={{ transform: `scale(${pop(f, e + 2, 7) * (1 + 0.03 * Math.sin(f / 3))})` }}><Chip style={{ fontSize: 88, padding: "12px 56px" }}>Amazonで発売中</Chip></div><div style={{ opacity: inn(f, e + 6, 6) }}><SearchPill q="高校入試数学 最後の15分" scale={1.05} /></div></div>}
   </AbsoluteFill>;
 }
