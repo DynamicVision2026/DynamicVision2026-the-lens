@@ -36,6 +36,7 @@ jobs:
       - name: Listen back (speech recognition of the lines marked "check")
         continue-on-error: true
         run: |
+          exec > apps/snap/video/audio-last15/listen.log 2>&1
           pip install -q --break-system-packages faster-whisper requests
           python3 - <<'PY'
           import json
