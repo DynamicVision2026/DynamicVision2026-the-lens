@@ -36,7 +36,7 @@ jobs:
       - name: Listen back (speech recognition of the lines marked "check")
         continue-on-error: true
         run: |
-          pip install -q faster-whisper
+          pip install -q --break-system-packages faster-whisper requests
           python3 - <<'PY'
           import json
           from faster_whisper import WhisperModel
