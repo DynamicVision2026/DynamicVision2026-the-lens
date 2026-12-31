@@ -61,7 +61,7 @@ function Slice() {
       {f >= loop || !grd ? <g transform={`translate(0 ${30 * sep})`}><Tx p={[500, A[1] + H * 0.835]} size={210} fill={INK} halo="#fff" k={pulse} o={f >= loop ? inn(f, loop + 3, 6) : 1}>？</Tx></g> : null}
       {solved && <g transform={`translate(0 ${30 * sep})`}><Tx p={[500, A[1] + H * 0.835]} size={150} fill="#d32f2f" halo="#fff" k={pop(f, ten, 7)} o={fin}>10cm²</Tx></g>}
       {f >= a2 && f < grid && <><Side t={1 / 3} side={-1} d={44} c={C3[0]} a={len[0]} size={84}>1</Side><Side t={2 / 3} side={-1} d={92} c={C3[1]} a={len[1]} size={84}>2</Side><Side t={1} side={-1} d={140} c={C3[2]} a={len[2]} size={84}>3</Side>
-        {([[1 / 3, "計2cm²"], [2 / 3, "計8cm²"], [1, "計18cm²"]] as [number, string][]).map(([t, l], i) => f >= cum[i] ? <Tx key={i} p={t === 1 ? [500, pt(1, 0)[1] + 72] : [pt(t, 1)[0] + 26, pt(t, 1)[1] - 34]} anchor={t === 1 ? "middle" : "start"} size={t === 1 ? 92 : 70} fill={C3[i]} k={pop(f, cum[i], 8)}>{l}</Tx> : null)}</>}
+        {([[1 / 3, "計2cm²"], [2 / 3, "計8cm²"], [1, "計18cm²"]] as [number, string][]).map(([t, l], i) => f >= cum[i] ? <Tx key={i} p={t === 1 ? [500, pt(1, 0)[1] + 72] : [pt(t, 1)[0] + 18, pt(t, 1)[1] - 40]} anchor={t === 1 ? "middle" : "start"} size={t === 1 ? 92 : 58} fill={C3[i]} k={pop(f, cum[i], 8)}>{l}</Tx> : null)}</>}
     </g>
   </svg>;
 }
