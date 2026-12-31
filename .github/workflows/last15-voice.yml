@@ -33,6 +33,22 @@ jobs:
           NARRATION: last15-narration.json
           AUDIO_OUT: audio-last15
         run: python3 apps/snap/video/make_narration.py
+      - name: Listen back (speech recognition of the lines marked "check")
+        continue-on-error: true
+        run: |
+          pip install -q faster-whisper
+          python3 - <<'PY'
+          import json
+          from faster_whisper import WhisperModel
+          m = WhisperModel("medium", device="cpu", compute_type="int8")
+          d = "apps/snap/video/audio-last15/"
+          out = {}
+          for l in json.load(open("apps/snap/video/last15-narration.json", encoding="utf-8"))["lines"]:
+              if l.get("check"):
+                  seg, _ = m.transcribe(d + l["id"] + ".wav", language="ja", beam_size=5, word_timestamps=True)
+                  out[l["id"]] = [[w.word, round(w.start, 2), round(w.end, 2), round(w.probability, 2)] for s in seg for w in s.words]
+          json.dump(out, open(d + "heard.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+          PY
       - name: Push to last15/voice-out
         run: |
           git config user.name "lens-voice-bot"
