@@ -518,63 +518,63 @@
    "speedScale": 1.28
   },
   {
-   "id": "ar01",
+   "id": "ci01",
    "voice": [
     [
-     "四国めたん",
+     "ずんだもん",
      "ノーマル"
     ]
    ],
-   "text": "一番上は2平方センチ。黄色は何平方センチ？",
-   "say": "いちばんうえは、ニ平方センチ。きいろは、なん平方センチ？",
-   "speedScale": 1.25,
-   "intonationScale": 1.25,
-   "pauseLengthScale": 0.5,
-   "check": true
-  },
-  {
-   "id": "ar02",
-   "voice": [
-    [
-     "四国めたん",
-     "ノーマル"
-    ]
-   ],
-   "text": "最初の一手は、上の三角形と相似な図形を探すこと。",
-   "say": "さいしょのいっては、上の三角形と、相似なずけいを、さがすこと。",
+   "text": "地面の2点、何センチ離れてる？",
+   "say": "地面の、ニテン、なんセンチ、はなれてる？",
    "speedScale": 1.2,
    "intonationScale": 1.25,
-   "pauseLengthScale": 0.6,
+   "pauseLengthScale": 0.4,
    "check": true
   },
   {
-   "id": "ar03",
+   "id": "ci02",
    "voice": [
     [
      "四国めたん",
      "ノーマル"
     ]
    ],
-   "text": "長さが1、2、3なら、面積は2乗して、1、4、9。",
-   "say": "ながさが、いち、に、さんなら、めんせきはにじょうして、いち、よん、きゅう。",
+   "text": "最初の一手は、中心を結んで、直角三角形をつくること。",
+   "say": "さいしょのいっては、中心をむすんで、直角三角形をつくること。",
    "speedScale": 1.2,
    "intonationScale": 1.25,
    "pauseLengthScale": 0.5,
    "check": true
   },
   {
-   "id": "ar04",
+   "id": "ci03",
    "voice": [
     [
      "四国めたん",
      "ノーマル"
     ]
    ],
-   "text": "18から8をひいて、黄色は10平方センチ！",
-   "say": "ジュウハチから、ハチをひいて、きいろは、ジュウ平方センチ！",
+   "text": "斜辺は9たす4で13。縦は9ひく4で5。",
+   "say": "斜辺は、キュウたすヨンで、ジュウサン。たては、キュウひくヨンで、ゴ。",
    "speedScale": 1.2,
    "intonationScale": 1.25,
-   "pauseLengthScale": 0.5,
+   "pauseLengthScale": 0.45,
+   "check": true
+  },
+  {
+   "id": "ci04",
+   "voice": [
+    [
+     "四国めたん",
+     "ノーマル"
+    ]
+   ],
+   "text": "三平方の定理で、横も地面の距離も12センチ！",
+   "say": "三平方の定理で、よこも、地面の距離も、ジュウニセンチ！",
+   "speedScale": 1.2,
+   "intonationScale": 1.25,
+   "pauseLengthScale": 0.45,
    "check": true
   }
  ]
