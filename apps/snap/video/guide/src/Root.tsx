@@ -21,6 +21,7 @@ import { TANK_FRAMES, TankShort } from "./last15/TankShort";
 import { NEWTON_FRAMES, NewtonShort } from "./last15/NewtonShort";
 import { CORNER_FRAMES, CornerShort } from "./last15/CornerShort";
 import { COOKIE_FRAMES, CookieShort } from "./last15/CookieShort";
+import { CIRC_FRAMES, CircShort } from "./last15/CircShort";
 import { AREA_FRAMES, AreaShort } from "./last15/AreaShort";
 import { CONG_FRAMES, CongShort } from "./last15/CongShort";
 import { FOLD_FRAMES, FoldShort } from "./last15/FoldShort";
@@ -56,6 +57,7 @@ export function Root() {
       <Composition id="Last15Fold" component={FoldShort} durationInFrames={FOLD_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="Last15Cong" component={CongShort} durationInFrames={CONG_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="Last15Area" component={AreaShort} durationInFrames={AREA_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="Last15Circ" component={CircShort} durationInFrames={CIRC_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="Last15Cookie" component={CookieShort} durationInFrames={COOKIE_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="Last15Newton" component={NewtonShort} durationInFrames={NEWTON_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="Last15Tank" component={TankShort} durationInFrames={TANK_FRAMES} fps={30} width={1080} height={1920} />
